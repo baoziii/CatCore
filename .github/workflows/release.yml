@@ -1,11 +1,14 @@
 name: Release
 
-# Pushing a version tag (e.g. 2.0.0-alpha3) builds, tests and publishes a GitHub release in the upstream format:
-# title = tag, generated notes, pre-release when the version has a suffix, asset <repository>-<version>-<sha>.zip (Libs/ + Plugins/).
-# The tag has to match <Version> in CatCore/CatCore.csproj. Run it manually for a dry run (artifacts only, no release).
+# Pushing a release tag builds, tests and publishes a GitHub release in the upstream format:
+# title = tag, generated notes, pre-release when the version has a suffix, asset <name>-<version>-<sha>.zip (Libs/ + Plugins/)
+# plus the standalone console as <name>-Console-<version>-<sha>.zip.
+# <name> is CatCore-CN, or the contents of .github/release-name when that file exists. The tag has to be <name>-<version>
+# with <version> = <Version> in CatCore/CatCore.csproj, e.g. CatCore-CN-2.0.0-alpha.
+# Run it manually for a dry run (artifacts only, no release).
 on:
     push:
-        tags: [ '*.*.*' ]
+        tags: [ 'CatCore-CN-*' ]
     workflow_dispatch:
 
 permissions:
@@ -31,11 +34,16 @@ jobs:
                 shell: pwsh
                 run: |
                     $version = @(([xml](Get-Content CatCore/CatCore.csproj)).Project.PropertyGroup.Version | Where-Object { $_ })[0]
-                    if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $version) {
-                        Write-Error "Tag $env:GITHUB_REF_NAME doesn't match <Version>$version</Version> in CatCore/CatCore.csproj"
+                    $name = 'CatCore-CN'
+                    if (Test-Path .github/release-name) { $name = (Get-Content .github/release-name -Raw).Trim() }
+                    $release = "$name-$version"
+                    if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $release) {
+                        Write-Error "Tag $env:GITHUB_REF_NAME doesn't match $release (release name + <Version> in CatCore/CatCore.csproj)"
                         exit 1
                     }
                     "version=$version" >> $env:GITHUB_OUTPUT
+                    "name=$name" >> $env:GITHUB_OUTPUT
+                    "release=$release" >> $env:GITHUB_OUTPUT
                     "sha=$(git rev-parse --short=7 HEAD)" >> $env:GITHUB_OUTPUT
             -   name: Authenticate with GitHub Package Registry
                 run: dotnet nuget update source "ErisApps GH Packages" --username ${{ github.repository_owner }} --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text
@@ -67,15 +75,16 @@ jobs:
                 shell: pwsh
                 env:
                     ARTIFACT_PATH: ${{ steps.Build.outputs.artifactpath }}
+                    RELEASE: ${{ steps.Version.outputs.release }}
+                    NAME: ${{ steps.Version.outputs.name }}
                     VERSION: ${{ steps.Version.outputs.version }}
                     SHA: ${{ steps.Version.outputs.sha }}
-                    REPOSITORY: ${{ github.event.repository.name }}
                 run: |
                     New-Item -ItemType Directory dist | Out-Null
-                    Compress-Archive -Path "$env:ARTIFACT_PATH\*" -DestinationPath "dist/$env:REPOSITORY-$env:VERSION-$env:SHA.zip"
+                    Compress-Archive -Path "$env:ARTIFACT_PATH\*" -DestinationPath "dist/$env:RELEASE-$env:SHA.zip"
 
                     # Standalone console (exe + dependencies), extracts into its own folder
-                    $console = "CatCoreConsole-$env:VERSION"
+                    $console = "$env:NAME-Console-$env:VERSION"
                     New-Item -ItemType Directory "staging/$console" -Force | Out-Null
                     Copy-Item CatCoreConsole/bin/Release/net472/*.dll, CatCoreConsole/bin/Release/net472/CatCoreConsole.exe, CatCoreConsole/bin/Release/net472/CatCoreConsole.exe.config "staging/$console"
                     Compress-Archive -Path "staging/$console" -DestinationPath "dist/$console-$env:SHA.zip"
@@ -83,7 +92,7 @@ jobs:
             -   name: Upload artifacts
                 uses: actions/upload-artifact@v4
                 with:
-                    name: release-${{ steps.Version.outputs.version }}-${{ steps.Version.outputs.sha }}
+                    name: ${{ steps.Version.outputs.release }}-${{ steps.Version.outputs.sha }}
                     path: dist/*.zip
             -   name: Publish release
                 if: github.ref_type == 'tag'
