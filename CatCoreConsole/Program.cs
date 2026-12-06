@@ -104,7 +104,9 @@ namespace CatCoreConsole
 
 		private static void OnLog(CustomLogLevel level, string context, string message)
 		{
-			if (level < CustomLogLevel.Warning)
+			// Twitch isn't used here (CatCore still creates its services), so its log lines are left out too
+			if (level < CustomLogLevel.Warning || context.IndexOf("Twitch", StringComparison.OrdinalIgnoreCase) >= 0 ||
+			    message.IndexOf("Twitch", StringComparison.OrdinalIgnoreCase) >= 0)
 			{
 				return;
 			}

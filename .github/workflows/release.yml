@@ -53,13 +53,13 @@ jobs:
                     AUTH_SERVER_URI: ${{ secrets.CATCORE_AUTH_SERVER_URI }}
                     TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
                 run: |
-                    $authServer = $env:AUTH_SERVER_URI
+                    # Without an auth server CatCore signs in to Twitch locally (device code flow), which only needs the public client id
+                    $authServer = "$env:AUTH_SERVER_URI"
                     $clientId = $env:TWITCH_CLIENT_ID
-                    if (-not $authServer -or -not $clientId) {
+                    if (-not $clientId) {
                         # A placeholder keeps the rest of CatCore working, only Twitch login fails
-                        Write-Host "::warning::CATCORE_AUTH_SERVER_URI / TWITCH_CLIENT_ID secrets are not set, Twitch login won't work in this build"
-                        if (-not $authServer) { $authServer = 'https://catcore-auth.invalid/' }
-                        if (-not $clientId) { $clientId = 'invalid' }
+                        Write-Host "::warning::The TWITCH_CLIENT_ID secret is not set, Twitch login won't work in this build"
+                        $clientId = 'invalid'
                     }
                     $file = 'CatCore/Constants.user.cs'
                     (Get-Content "$file.example") -replace ' \{\{ CATCORE_AUTH_SERVER_URI \}\} ', $authServer -replace ' \{\{ TWITCH_CLIENT_ID \}\} ', $clientId | Set-Content $file
