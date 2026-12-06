@@ -12,6 +12,18 @@ namespace CatCoreTester
 	{
 		private static async Task Main(string[] args)
 		{
+			if (args.Length > 0 && args[0] == "bilibili")
+			{
+				await BilibiliTester.Run(args.Skip(1).ToArray()).ConfigureAwait(false);
+				return;
+			}
+
+			if (args.Length > 0 && args[0] == "bilibili-replay")
+			{
+				BilibiliReplay.Run(args.Skip(1).ToArray());
+				return;
+			}
+
 			var stoppyWatch = new System.Diagnostics.Stopwatch();
 			Console.WriteLine("Tester init");
 
