@@ -1,7 +1,9 @@
 ﻿using System;
 using System.IO;
 using System.Text.Json;
+using System.Security.Cryptography;
 using System.Threading;
+using CatCore.Helpers;
 using CatCore.Models.Credentials;
 using CatCore.Services.Interfaces;
 using Serilog;
@@ -54,7 +56,7 @@ namespace CatCore.Services
 					Directory.CreateDirectory(_pathProvider.DataPath);
 				}
 
-				WriteToDiskNoSafeGuards(Credentials);
+				WriteToDiskNoSafeGuards(PrepareForStorage(Credentials));
 
 				OnCredentialsChanged?.Invoke();
 			}
@@ -67,6 +69,16 @@ namespace CatCore.Services
 				_locker.Release();
 			}
 		}
+
+		/// <summary>
+		/// Lets a provider leave values out of the file while keeping them in memory.
+		/// </summary>
+		protected virtual T PrepareForStorage(T credentials) => credentials;
+
+		/// <summary>
+		/// Encrypts the file for the current Windows user (DPAPI), so a copied file is useless elsewhere. Plain files are converted on load.
+		/// </summary>
+		protected virtual bool ProtectOnDisk => false;
 
 		// If credentials objects are deemed equal, then the credentials object is only updated in-memory, but not persisted to disk
 		protected void UpdateCredentials(T credentials)
@@ -99,8 +111,25 @@ namespace CatCore.Services
 					return;
 				}
 
-				using var fileStream = File.OpenRead(_credentialsFilePath);
-				Credentials = JsonSerializer.Deserialize<T>(fileStream, _jsonSerializerOptions) ?? new T();
+				var content = File.ReadAllBytes(_credentialsFilePath);
+				var isProtected = CredentialProtection.IsProtected(content);
+				if (isProtected)
+				{
+					content = CredentialProtection.Unprotect(content);
+				}
+
+				Credentials = JsonSerializer.Deserialize<T>(content, _jsonSerializerOptions) ?? new T();
+				if (ProtectOnDisk && !isProtected)
+				{
+					_logger.Information("Encrypting the stored credentials for service {ServiceType}", ServiceType);
+					WriteToDiskNoSafeGuards(PrepareForStorage(Credentials));
+				}
+			}
+			catch (CryptographicException)
+			{
+				// Copied from another machine/account or damaged. Never log details, the content is secret.
+				_logger.Warning("The stored credentials for service {ServiceType} can't be decrypted on this machine and were reset", ServiceType);
+				WriteToDiskNoSafeGuards(Credentials = new T());
 			}
 			catch (Exception e)
 			{
@@ -115,8 +144,14 @@ namespace CatCore.Services
 
 		private void WriteToDiskNoSafeGuards(T credentials)
 		{
+			var content = JsonSerializer.SerializeToUtf8Bytes(credentials, _jsonSerializerOptions);
+			if (ProtectOnDisk)
+			{
+				content = CredentialProtection.Protect(content);
+			}
+
 			using var fileStream = File.Open(_credentialsFilePath, FileMode.Create, FileAccess.Write);
-			JsonSerializer.Serialize(fileStream, credentials, _jsonSerializerOptions);
+			fileStream.Write(content, 0, content.Length);
 			fileStream.Flush(true);
 		}
 	}
