@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using CatCore.Helpers;
 
@@ -7,6 +8,11 @@ namespace CatCore.Services.Interfaces
 	{
 		bool IsConnected { get; }
 		Task Connect(string uri);
+
+		/// <summary>
+		/// Connects with additional handshake headers, which are also used for automatic reconnects.
+		/// </summary>
+		Task Connect(string uri, IReadOnlyDictionary<string, string>? headers);
 		Task Disconnect(string? reason = null);
 
 		/// <summary>
@@ -18,5 +24,6 @@ namespace CatCore.Services.Interfaces
 		event AsyncEventHandlerDefinitions.AsyncEventHandler<WebSocketConnection>? ConnectHappened;
 		event AsyncEventHandlerDefinitions.AsyncEventHandler? DisconnectHappened;
 		event AsyncEventHandlerDefinitions.AsyncEventHandler<WebSocketConnection, string>? MessageReceived;
+		event AsyncEventHandlerDefinitions.AsyncEventHandler<WebSocketConnection, byte[]>? BinaryMessageReceived;
 	}
 }

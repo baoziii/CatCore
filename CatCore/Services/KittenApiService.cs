@@ -6,30 +6,41 @@ using System.Net;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
+using CatCore.Models.Api;
 using CatCore.Models.Api.Requests;
 using CatCore.Models.Api.Responses;
+using CatCore.Models.Config;
+using CatCore.Services.Bilibili.Interfaces;
 using CatCore.Services.Interfaces;
 using CatCore.Services.Twitch.Interfaces;
 using Serilog;
 
 namespace CatCore.Services
 {
-	internal sealed class KittenApiService : IKittenApiService
+	internal sealed partial class KittenApiService : IKittenApiService
 	{
 		private readonly ILogger _logger;
 		private readonly IKittenSettingsService _settingsService;
 		private readonly ITwitchAuthService _twitchAuthService;
 		private readonly ITwitchChannelManagementService _twitchChannelManagementService;
 		private readonly ITwitchHelixApiService _helixApiService;
+		private readonly IBilibiliCredentialsProvider _bilibiliCredentialsProvider;
+		private readonly IBilibiliChatService _bilibiliChatService;
 		private readonly Version _libraryVersion;
+
+		private static readonly JsonSerializerOptions BilibiliJsonOptions = new() { PropertyNameCaseInsensitive = true };
 
 		private HttpListener? _listener;
 		private string? _webSitePage;
 
 		public KittenApiService(ILogger logger, IKittenSettingsService settingsService, ITwitchAuthService twitchAuthService, ITwitchChannelManagementService twitchChannelManagementService,
-			ITwitchHelixApiService helixApiService, Version libraryVersion)
+			ITwitchHelixApiService helixApiService, IBilibiliCredentialsProvider bilibiliCredentialsProvider, IBilibiliChatService bilibiliChatService,
+			Version libraryVersion)
 		{
+			_bilibiliCredentialsProvider = bilibiliCredentialsProvider;
+			_bilibiliChatService = bilibiliChatService;
 			_logger = logger;
 			_settingsService = settingsService;
 			_twitchAuthService = twitchAuthService;
@@ -45,6 +56,7 @@ namespace CatCore.Services
 				using var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream($"{nameof(CatCore)}.Resources.index.html")!);
 				var pageBuilder = new StringBuilder(await reader.ReadToEndAsync().ConfigureAwait(false));
 				pageBuilder.Replace("{libVersion}", _libraryVersion.ToString(3));
+				ExtendPortalPage(pageBuilder);
 				_webSitePage = pageBuilder.ToString();
 			}
 
@@ -135,6 +147,7 @@ namespace CatCore.Services
 			{
 				"twitch/" => HandleTwitchApiRequests(request, response),
 				"global/" => HandleGlobalApiRequest(request, response),
+				"bilibili/" => HandleBilibiliApiRequest(request, response),
 				_ => Task.FromResult(false)
 			};
 		}
@@ -232,6 +245,111 @@ namespace CatCore.Services
 				default:
 					return false;
 			}
+		}
+
+		// ReSharper disable once CognitiveComplexity
+		private async Task<bool> HandleBilibiliApiRequest(HttpListenerRequest request, HttpListenerResponse response)
+		{
+			var segment = request.Url.Segments.ElementAtOrDefault(3)?.TrimEnd('/');
+			var subSegment = request.Url.Segments.ElementAtOrDefault(4)?.TrimEnd('/');
+			switch (segment)
+			{
+				case "state" when request.HttpMethod == "GET":
+				{
+					var credentials = _bilibiliCredentialsProvider.Current;
+					var channel = _bilibiliChatService.Channel;
+					var dto = new BilibiliStateResponseDto
+					{
+						Config = _settingsService.Config.BilibiliConfig,
+						Status = _bilibiliChatService.Status.ToString(),
+						StatusDetail = _bilibiliChatService.StatusDetail,
+						ConnectedRoomId = channel?.Id,
+						AnchorName = channel?.Name,
+						HasIdentityCode = !string.IsNullOrWhiteSpace(credentials.IdentityCode),
+						RememberIdentityCode = !credentials.ForgetIdentityCode,
+						OpenPlatformAppId = credentials.OpenPlatformAppId ?? string.Empty,
+						HasOpenPlatformAccessKey = !string.IsNullOrWhiteSpace(credentials.OpenPlatformAccessKeyId) && !string.IsNullOrWhiteSpace(credentials.OpenPlatformAccessKeySecret),
+						HasSignServiceToken = !string.IsNullOrWhiteSpace(credentials.SignServiceToken)
+					};
+					FillBilibiliState(dto);
+
+					await WriteJson(response, dto).ConfigureAwait(false);
+					return true;
+				}
+				case "state" when request.HttpMethod == "POST":
+				{
+					var dto = await JsonSerializer.DeserializeAsync<BilibiliStateRequestDto>(request.InputStream, BilibiliJsonOptions).ConfigureAwait(false);
+					if (dto == null)
+					{
+						response.StatusCode = 400;
+						return true;
+					}
+
+					// Credentials first, so the config change below restarts the connection with the new values in place
+					_bilibiliCredentialsProvider.Update(c => c.With(
+						openPlatformAppId: dto.OpenPlatformAppId?.Trim(),
+						openPlatformAccessKeyId: dto.OpenPlatformAccessKeyId?.Trim(),
+						openPlatformAccessKeySecret: dto.OpenPlatformAccessKeySecret?.Trim(),
+						identityCode: dto.IdentityCode?.Trim(),
+						signServiceToken: dto.SignServiceToken?.Trim(),
+						forgetIdentityCode: !dto.RememberIdentityCode));
+					ApplyBilibiliState(dto);
+
+					if (dto.Config != null)
+					{
+						using (_settingsService.ChangeTransaction())
+						{
+							_settingsService.Config.BilibiliConfig = Sanitize(dto.Config);
+						}
+					}
+
+					return true;
+				}
+				default:
+				{
+					Task<bool>? handler = null;
+					HandleBilibiliExtensionRequest(segment, subSegment, request, response, ref handler);
+					return handler != null && await handler.ConfigureAwait(false);
+				}
+			}
+		}
+
+		private static BilibiliConfig Sanitize(BilibiliConfig config)
+		{
+			static List<string> Clean(List<string>? values) => values?.Select(v => v?.Trim() ?? string.Empty).Where(v => v.Length > 0).Distinct().ToList() ?? new List<string>();
+
+			config.GiftCombineWindowMs = Math.Min(30000, Math.Max(500, config.GiftCombineWindowMs));
+			config.BlockedUserIds = Clean(config.BlockedUserIds);
+			config.BlockedUserNames = Clean(config.BlockedUserNames);
+			config.BlockedKeywords = Clean(config.BlockedKeywords);
+			config.SignServiceUrl = config.SignServiceUrl?.Trim() ?? string.Empty;
+			SanitizeBilibiliConfig(config);
+			return config;
+		}
+
+		#region Extension hooks
+
+		/// <summary>
+		/// Lets an extension add its own markup and scripts to the portal page.
+		/// </summary>
+		partial void ExtendPortalPage(StringBuilder page);
+
+		partial void FillBilibiliState(BilibiliStateResponseDto dto);
+		partial void ApplyBilibiliState(BilibiliStateRequestDto dto);
+		static partial void SanitizeBilibiliConfig(BilibiliConfig config);
+
+		/// <summary>
+		/// Lets an extension serve additional <c>/api/bilibili/</c> endpoints. Leave <paramref name="handler"/> null for unknown requests.
+		/// </summary>
+		partial void HandleBilibiliExtensionRequest(string? segment, string? subSegment, HttpListenerRequest request, HttpListenerResponse response, ref Task<bool>? handler);
+
+		#endregion
+
+		private static async Task WriteJson<T>(HttpListenerResponse response, T value)
+		{
+			response.ContentEncoding = Encoding.UTF8;
+			response.ContentType = "application/json";
+			await JsonSerializer.SerializeAsync(response.OutputStream, value).ConfigureAwait(false);
 		}
 
 		private async Task<bool> HandleGlobalApiRequest(HttpListenerRequest request, HttpListenerResponse response)

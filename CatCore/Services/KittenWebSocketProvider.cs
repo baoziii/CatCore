@@ -24,6 +24,7 @@ namespace CatCore.Services
 		private TcpClient? _underlyingTcpClient;
 		private MessageWebsocketRx? _websocketClient;
 		private string? _autoReconnectUrl;
+		private IReadOnlyDictionary<string, string>? _extraHeaders;
 
 		private IDisposable? _disposableWebsocketSubscription;
 		private Subject<(IDataframe? dataframe, ConnectionStatus state)>? _websocketConnectionSubject;
@@ -35,6 +36,7 @@ namespace CatCore.Services
 		public event AsyncEventHandlerDefinitions.AsyncEventHandler<WebSocketConnection>? ConnectHappened;
 		public event AsyncEventHandlerDefinitions.AsyncEventHandler? DisconnectHappened;
 		public event AsyncEventHandlerDefinitions.AsyncEventHandler<WebSocketConnection, string>? MessageReceived;
+		public event AsyncEventHandlerDefinitions.AsyncEventHandler<WebSocketConnection, byte[]>? BinaryMessageReceived;
 
 		public bool IsConnected => _websocketClient?.IsConnected ?? false;
 
@@ -43,17 +45,29 @@ namespace CatCore.Services
 			_logger = logger;
 		}
 
-		public async Task Connect(string url)
+		public Task Connect(string url) => Connect(url, null);
+
+		public async Task Connect(string url, IReadOnlyDictionary<string, string>? headers)
 		{
 			await Disconnect().ConfigureAwait(false);
 
 			using var _ = await Synchronization.LockAsync(_connectionLocker).ConfigureAwait(false);
 			Volatile.Write(ref _autoReconnectUrl, url);
+			Volatile.Write(ref _extraHeaders, headers);
 			var targetUri = new Uri(url);
+			var handshakeHeaders = new Dictionary<string, string> { { "Pragma", "no-cache" }, { "Cache-Control", "no-cache" } };
+			if (headers != null)
+			{
+				foreach (var header in headers)
+				{
+					handshakeHeaders[header.Key] = header.Value;
+				}
+			}
+
 			_underlyingTcpClient = CreateTcpClient(targetUri);
 			_websocketClient = new MessageWebsocketRx(_underlyingTcpClient, hasTransferTcpSocketLifeCycleOwnership: true)
 			{
-				Headers = new Dictionary<string, string> { { "Pragma", "no-cache" }, { "Cache-Control", "no-cache" } }, TlsProtocolType = SslProtocols.Tls12
+				Headers = handshakeHeaders, TlsProtocolType = SslProtocols.Tls12
 			};
 
 			var tcs = new TaskCompletionSource<object>();
@@ -100,12 +114,12 @@ namespace CatCore.Services
 					or ConnectionStatus.ConnectionFailed
 					or ConnectionStatus.Close)
 				.Do(tuple => _logger.Debug("A disconnect occured ({State}) for endpoint host: {Host}", tuple.state, LogRedaction.GetUriHost(url)))
-				.Select(_ => Observable.FromAsync(() => Connect(Volatile.Read(ref _autoReconnectUrl) ?? url)))
+				.Select(_ => Observable.FromAsync(() => Connect(Volatile.Read(ref _autoReconnectUrl) ?? url, Volatile.Read(ref _extraHeaders))))
 				.Concat()
 				.Subscribe();
 			_messageReceivedObservable = _websocketConnectionSubject
 				.Where(tuple => tuple.state == ConnectionStatus.DataframeReceived && tuple.dataframe != null)
-				.Select(tuple => Observable.FromAsync(() => MessageReceivedHandler(wrapper, tuple.dataframe!.Message!)))
+				.Select(tuple => Observable.FromAsync(() => DataframeReceivedHandler(wrapper, tuple.dataframe!)))
 				.Concat()
 				.Subscribe();
 
@@ -170,11 +184,19 @@ namespace CatCore.Services
 			}
 		}
 
-		private async Task MessageReceivedHandler(WebSocketConnection webSocketConnection, string message)
+		private async Task DataframeReceivedHandler(WebSocketConnection webSocketConnection, IDataframe dataframe)
 		{
-			if (MessageReceived != null)
+			// Text frames carry Message, binary frames (e.g. Bilibili) only carry Binary
+			if (dataframe.Message != null)
 			{
-				await MessageReceived.Invoke(webSocketConnection, message);
+				if (MessageReceived != null)
+				{
+					await MessageReceived.Invoke(webSocketConnection, dataframe.Message);
+				}
+			}
+			else if (dataframe.Binary is { Length: > 0 } binary && BinaryMessageReceived != null)
+			{
+				await BinaryMessageReceived.Invoke(webSocketConnection, binary);
 			}
 		}
 
@@ -248,6 +270,19 @@ namespace CatCore.Services
 			else
 			{
 				_logger.Warning("WS is closed, couldn't send message");
+			}
+		}
+
+		public async Task SendBinary(byte[] data)
+		{
+			if (IsConnected)
+			{
+				_logger.Verbose("Sending binary message");
+				await _wss.GetSender().SendBinary(data).ConfigureAwait(false);
+			}
+			else
+			{
+				_logger.Warning("WS is closed, couldn't send binary message");
 			}
 		}
 	}

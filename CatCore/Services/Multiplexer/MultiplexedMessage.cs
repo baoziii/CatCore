@@ -38,7 +38,7 @@ namespace CatCore.Services.Multiplexer
 		private readonly Info _info;
 		private readonly object _message;
 
-		internal object Underlying => _message;
+		public object Underlying => _message;
 
 		private MultiplexedMessage(Info info, object message)
 			=> (_info, _message) = (info, message);

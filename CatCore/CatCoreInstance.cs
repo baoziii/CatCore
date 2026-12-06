@@ -7,9 +7,12 @@ using System.Threading.Tasks;
 using CatCore.Exceptions;
 using CatCore.Helpers;
 using CatCore.Logging;
+using CatCore.Models.Bilibili;
 using CatCore.Models.Twitch;
 using CatCore.Models.Twitch.IRC;
 using CatCore.Services;
+using CatCore.Services.Bilibili;
+using CatCore.Services.Bilibili.Interfaces;
 using CatCore.Services.Interfaces;
 using CatCore.Services.Multiplexer;
 using CatCore.Services.Twitch;
@@ -25,7 +28,7 @@ using Serilog.Formatting.Display;
 [assembly: InternalsVisibleTo("CatCoreTests")]
 namespace CatCore
 {
-	public sealed class CatCoreInstance
+	public sealed partial class CatCoreInstance
 	{
 		private static readonly SemaphoreSlim CreationLocker = new(1, 1);
 		private static readonly SemaphoreSlim RunLocker = new(1, 1);
@@ -73,6 +76,11 @@ namespace CatCore
 
 			return _instance;
 		}
+
+		/// <summary>
+		/// Lets an extension register additional Bilibili services.
+		/// </summary>
+		partial void RegisterBilibiliExtensions(Container container);
 
 		private void CreateLogger()
 		{
@@ -147,9 +155,21 @@ namespace CatCore
 				Made.Of(FactoryMethod.ConstructorWithResolvableArgumentsIncludingNonPublic));
 			container.RegisterMany(new[] { typeof(IKittenPlatformServiceManagerBase), typeof(TwitchServiceManager) }, typeof(TwitchServiceManager), Reuse.Singleton);
 
+			// Register Bilibili-specific services
+			container.Register<IBilibiliCredentialsProvider, BilibiliCredentialsProvider>(Reuse.Singleton);
+			container.Register<IBilibiliOpenPlatformApiService, BilibiliOpenPlatformApiService>(Reuse.Singleton);
+			container.Register<BilibiliMessageParser>(Reuse.Singleton);
+			container.Register<IBilibiliChatService, BilibiliChatService>(Reuse.Singleton);
+			container.RegisterMany(new[] { typeof(IPlatformService<IBilibiliService, BilibiliChannel, BilibiliMessage>), typeof(IBilibiliService) }, typeof(BilibiliService), Reuse.Singleton,
+				Made.Of(FactoryMethod.ConstructorWithResolvableArgumentsIncludingNonPublic));
+			container.RegisterMany(new[] { typeof(IKittenPlatformServiceManagerBase), typeof(BilibiliServiceManager) }, typeof(BilibiliServiceManager), Reuse.Singleton);
+			RegisterBilibiliExtensions(container);
+
 			// Register multiplexer services
 			container.Register( // manually register Twitch service to multiplexer, TODO: make a general form of this for all IPlatformServices
 				made: Made.Of(() => MultiplexedPlatformService.From<ITwitchService, TwitchChannel, TwitchMessage>(Arg.Of<ITwitchService>())));
+			container.Register(
+				made: Made.Of(() => MultiplexedPlatformService.From<IBilibiliService, BilibiliChannel, BilibiliMessage>(Arg.Of<IBilibiliService>())));
 			container.Register<ChatServiceMultiplexer>(Reuse.Singleton);
 			container.Register<ChatServiceMultiplexerManager>(Reuse.Singleton);
 
@@ -218,6 +238,37 @@ namespace CatCore
 		{
 			using var __ = Synchronization.Lock(RunLocker);
 			_ = _resolver.Resolve<TwitchServiceManager>().Stop(Assembly.GetCallingAssembly());
+		}
+
+		/// <summary>
+		/// Starts the Bilibili services if they haven't been already. The connection itself is only established when enabled in the settings.
+		/// </summary>
+		/// <returns>A reference to the Bilibili service</returns>
+		[PublicAPI]
+		public IBilibiliService RunBilibiliServices()
+		{
+			using var __ = Synchronization.Lock(RunLocker);
+			if (_resolver == null)
+			{
+				throw new CatCoreNotInitializedException();
+			}
+
+			var bilibiliServiceManager = _resolver.Resolve<BilibiliServiceManager>();
+			_ = bilibiliServiceManager.Start(Assembly.GetCallingAssembly());
+			return bilibiliServiceManager.GetService();
+		}
+
+		/// <summary>
+		/// Stops the Bilibili services as soon as there aren't registered assemblies anymore.
+		/// </summary>
+		/// <remarks>
+		/// Make sure to unregister any callbacks first!
+		/// </remarks>
+		[PublicAPI]
+		public void StopBilibiliServices()
+		{
+			using var __ = Synchronization.Lock(RunLocker);
+			_ = _resolver.Resolve<BilibiliServiceManager>().Stop(Assembly.GetCallingAssembly());
 		}
 
 		/// <summary>

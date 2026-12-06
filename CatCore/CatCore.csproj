@@ -52,7 +52,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<EmbeddedResource Include="Resources\index.html" />
+		<EmbeddedResource Include="Resources\*.html" />
 		<AdditionalFiles Include="..\Useful files\Unicode\Unicode14_0EmojiTest.txt" ClassName="Emojis">
 			<Link>Resources\Unicode14_0EmojiTest.txt</Link>
 		</AdditionalFiles>
