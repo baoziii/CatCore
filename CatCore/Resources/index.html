@@ -1,622 +1,2170 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-	<title>CatCore Settings</title>
-	<!--Import Google Icon Font-->
-	<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-	<!-- Compiled and minified CSS -->
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
-	<!--Let browser know website is optimized for mobile-->
-	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-	<meta charset="UTF-8">
-	<style>
-		html, body {
-			height: 100%;
-		}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>CatCore Settings</title>
+<style>
+:root {
+	--paper: #F2ECE1;
+	--sheet: #FFFCF6;
+	--field: #FFFFFF;
+	--seam: #E0D4C0;
+	--seam-soft: #ECE3D4;
+	--rail: #B9AA92;
+	--ink: #2B2420;
+	--ink-2: #675B51;
+	--ink-3: #6E6256;
+	--on-ink: #FFFCF6;
+	--shadow: 60, 40, 20;
 
-		body {
-			display: flex;
-			flex-direction: column;
-		}
+	--tw: #6441A5;
+	--tw-ink: #5B3A99;
+	--tw-tint: #ECE5F7;
+	--bl: #E35585;
+	--bl-ink: #B42E62;
+	--bl-tint: #FCE6EE;
+	--gl: #4F7A60;
+	--gl-ink: #3F5E4B;
+	--gl-tint: #E3EBE2;
 
-		main, header {
-			flex: 1 0 auto;
-		}
+	--ok: #236A48;
+	--busy: #7E500B;
+	--bad: #A52F25;
+	--off: #665A4F;
+	--bad-tint: #FBE9E5;
+	--busy-tint: #FBF0DC;
 
-		.footer {
-			flex-shrink: 0;
-		}
+	--accent: var(--bl);
+	--accent-ink: var(--bl-ink);
+	--accent-tint: var(--bl-tint);
+	--on-accent: #FFFFFF;
 
-		.nav-wrapper {
-			padding-left: 16px;
-			padding-right: 16px;
-		}
+	--mono: "Cascadia Mono", "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
+	--sans: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "Yu Gothic UI", "Meiryo UI", "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", system-ui, sans-serif;
+	--ease-out: cubic-bezier(.16, 1, .3, 1);
+}
 
-		.nav-wrapper > li {
-			padding-left: 16px;
-			padding-right: 16px;
-		}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--paper: #191512;
+		--sheet: #221D19;
+		--field: #1A1613;
+		--seam: #3A3029;
+		--seam-soft: #2E2621;
+		--rail: #5E5043;
+		--ink: #EFE7DC;
+		--ink-2: #BCAF9F;
+		--ink-3: #A39584;
+		--on-ink: #191512;
+		--shadow: 0, 0, 0;
 
-		.spinner-wrapper {
-			position: absolute;
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			z-index: 10;
-			width: 100%;
-			height: 100%;
-			margin: 0;
-			left: 0;
-			top: 0;
-			right: 0;
-			bottom: 0;
-			background-color: rgba(255, 255, 255, 0.8);
-		}
+		--tw: #9F7FF0;
+		--tw-ink: #C2ADF7;
+		--tw-tint: #2A2238;
+		--bl: #F0679A;
+		--bl-ink: #FF9CBF;
+		--bl-tint: #3A2029;
+		--gl: #79AD8C;
+		--gl-ink: #A6CDB2;
+		--gl-tint: #212C25;
 
-		.twitch-header {
-			background-color: #6441A4;
-		}
+		--ok: #6FD3A0;
+		--busy: #E9B45C;
+		--bad: #F08A7E;
+		--off: #A39584;
+		--bad-tint: #3A211D;
+		--busy-tint: #352A17;
+		--on-accent: #191512;
+	}
+}
 
-		.twitch-spinner-color {
-			border-color: #6441A4;
-		}
+* { box-sizing: border-box; }
 
-		.twitch-button {
-			background-color: #6441A4;
-		}
+html { background: var(--paper); }
 
-		.collection .collection-item.avatar {
-			min-height: 0 !important;
-		}
+body {
+	margin: 0;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background: var(--paper);
+	color: var(--ink);
+	font: 14px/1.55 var(--sans);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
 
-		.global-spinner-color {
-			border-color: #757575;
-		}
-	</style>
+::selection { background: var(--accent-tint); color: var(--ink); }
+
+* { scrollbar-width: thin; scrollbar-color: var(--rail) transparent; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+a { color: var(--accent-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+[hidden] { display: none !important; }
+
+.wrap {
+	width: 100%;
+	max-width: 1180px;
+	margin: 0 auto;
+	padding: 0 32px;
+}
+
+.icon {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* Header */
+.top {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-height: 76px;
+	flex-wrap: wrap;
+	padding-top: 10px;
+	padding-bottom: 10px;
+}
+
+.brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-right: auto;
+}
+
+.brand .mark { width: 34px; height: 34px; stroke-width: 2; }
+
+.brand h1 {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	line-height: 1;
+}
+
+.version {
+	font: 12px var(--mono);
+	color: var(--ink-3);
+	padding-top: 3px;
+}
+
+.lang {
+	display: inline-flex;
+	padding: 3px;
+	border: 1px solid var(--seam);
+	border-radius: 999px;
+	background: var(--sheet);
+}
+
+.lang button {
+	border: 0;
+	background: none;
+	color: var(--ink-2);
+	font: 500 13px var(--sans);
+	padding: 5px 12px;
+	border-radius: 999px;
+	cursor: pointer;
+}
+
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+
+.save-area { display: flex; align-items: center; gap: 12px; }
+
+.dirty {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--ink-2);
+	font-size: 13px;
+}
+
+.dirty::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--busy);
+}
+
+/* Buttons */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 38px;
+	padding: 0 18px;
+	border-radius: 999px;
+	border: 1px solid var(--ink);
+	background: var(--ink);
+	color: var(--on-ink);
+	font: 600 14px var(--sans);
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color .15s, border-color .15s, color .15s, transform .15s var(--ease-out);
+}
+
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: none; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .55; cursor: default; transform: none; }
+
+.btn.small { height: 32px; padding: 0 14px; font-size: 13px; }
+
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--seam); }
+.btn.ghost:hover { border-color: var(--ink-3); }
+
+.btn.platform { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+.btn.danger { background: transparent; color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.btn.danger:hover { border-color: var(--bad); }
+
+.icon-btn {
+	display: inline-grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	border: 1px solid transparent;
+	background: none;
+	color: var(--ink-3);
+	cursor: pointer;
+}
+
+.icon-btn:hover { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+
+/* Offline notice */
+.notice {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	padding: 12px 16px;
+	margin: 0 0 18px;
+	border-radius: 12px;
+	background: var(--bad-tint);
+	color: var(--ink);
+}
+
+.notice .icon { color: var(--bad); margin-top: 2px; }
+
+/* Rail and tags */
+.rail {
+	position: relative;
+	display: flex;
+	gap: 28px;
+	padding: 24px 0 26px;
+	margin-top: 4px;
+}
+
+.rail::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 8px;
+	border-radius: 3px;
+	height: 4px;
+	background: linear-gradient(color-mix(in srgb, var(--rail) 55%, #fff) 0 30%, var(--rail) 31% 70%, color-mix(in srgb, var(--rail) 70%, #000) 71%);
+	box-shadow: 0 2px 3px -1px rgba(var(--shadow), .3);
+}
+
+.tag {
+	--tilt: 0deg;
+	--drop: 0px;
+	--tag-tint: var(--tw-tint);
+	--tag-ink: var(--tw-ink);
+	--tag-solid: var(--tw);
+	position: relative;
+	flex: 1 1 0;
+	min-width: 0;
+	max-width: 360px;
+	min-height: 92px;
+	padding: 14px 18px 14px 52px;
+	border: 0;
+	border-radius: 12px 18px 18px 12px;
+	background: var(--tag-tint);
+	color: var(--ink);
+	text-align: left;
+	font: inherit;
+	cursor: pointer;
+	transform-origin: 26px -16px;
+	transform: translateY(var(--drop));
+	rotate: var(--tilt);
+	box-shadow: 0 1px 0 rgba(var(--shadow), .08), 0 10px 22px -14px rgba(var(--shadow), .5);
+	transition: transform .45s var(--ease-out), box-shadow .3s;
+}
+
+.tag:nth-child(1) { --tilt: -1.4deg; }
+.tag:nth-child(2) { --tilt: 1deg; }
+.tag:nth-child(3) { --tilt: -0.7deg; }
+
+.tag[data-platform="bilibili"] { --tag-tint: var(--bl-tint); --tag-ink: var(--bl-ink); --tag-solid: var(--bl); }
+.tag[data-platform="global"] { --tag-tint: var(--gl-tint); --tag-ink: var(--gl-ink); --tag-solid: var(--gl); }
+
+/* punched hole */
+.tag::before {
+	content: "";
+	position: absolute;
+	left: 19px;
+	top: 50%;
+	width: 14px;
+	height: 14px;
+	margin-top: -7px;
+	border-radius: 50%;
+	background: var(--paper);
+	box-shadow: inset 0 1px 2px rgba(var(--shadow), .4), 0 0 0 2.5px color-mix(in srgb, var(--rail) 70%, var(--tag-tint)), 0 1px 0 2.5px rgba(var(--shadow), .12);
+}
+
+/* string to the rail */
+.tag::after {
+	content: "";
+	position: absolute;
+	left: 25px;
+	top: -16px;
+	width: 2px;
+	height: calc(50% + 12px);
+	border-radius: 2px;
+	background: var(--rail);
+}
+
+.tag:hover { box-shadow: 0 1px 0 rgba(var(--shadow), .08), 0 14px 26px -14px rgba(var(--shadow), .55); }
+
+.tag[aria-selected="true"] {
+	--tilt: 0deg;
+	--drop: 10px;
+	box-shadow: 0 0 0 2px var(--tag-solid), 0 16px 28px -16px rgba(var(--shadow), .6);
+}
+
+.tag[aria-selected="true"]::after { height: calc(50% + 22px); top: -26px; }
+
+.tag:focus-visible { outline: 2px solid var(--tag-solid); outline-offset: 4px; border-radius: 12px 18px 18px 12px; }
+
+.tag-name {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding-right: 82px;
+	font-size: 18px;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	color: var(--tag-ink);
+}
+
+.tag .edited {
+	position: absolute;
+	right: 16px;
+	bottom: 12px;
+	padding: 0 6px;
+	border: 1.5px solid currentColor;
+	border-radius: 5px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .04em;
+	color: var(--busy);
+	rotate: 4deg;
+}
+
+.tag-line {
+	display: block;
+	padding-right: 64px;
+	margin-top: 3px;
+	color: var(--ink-2);
+	font-size: 13px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tag-line .num { font: 12px var(--mono); }
+
+.stamp {
+	position: absolute;
+	right: 14px;
+	top: 14px;
+	padding: 1px 8px;
+	border: 1.5px solid currentColor;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .04em;
+	white-space: nowrap;
+	rotate: -5deg;
+	color: var(--off);
+	background: color-mix(in srgb, var(--sheet) 35%, transparent);
+}
+
+.stamp[data-state="ok"] { color: var(--ok); }
+.stamp[data-state="busy"] { color: var(--busy); }
+.stamp[data-state="bad"] { color: var(--bad); }
+
+.stamp.pressed { animation: stamp .32s var(--ease-out); }
+
+@keyframes stamp {
+	0% { transform: scale(1.45); opacity: 0; }
+	60% { transform: scale(.96); opacity: 1; }
+	100% { transform: scale(1); }
+}
+
+.rail.swing .tag:not([aria-selected="true"]) { animation: swing .9s var(--ease-out); }
+
+@keyframes swing {
+	0% { rotate: calc(var(--tilt) * -3.2); }
+	30% { rotate: calc(var(--tilt) * 2.4); }
+	58% { rotate: calc(var(--tilt) * -1.1); }
+	80% { rotate: calc(var(--tilt) * 1.25); }
+	100% { rotate: var(--tilt); }
+}
+
+/* Sheet */
+.sheet {
+	position: relative;
+	background: var(--sheet);
+	border-radius: 16px;
+	box-shadow: 0 1px 2px rgba(var(--shadow), .1), 0 24px 44px -30px rgba(var(--shadow), .45);
+	padding: 30px 34px 34px;
+}
+
+.sheet[data-platform="twitch"] { --accent: var(--tw); --accent-ink: var(--tw-ink); --accent-tint: var(--tw-tint); }
+.sheet[data-platform="global"] { --accent: var(--gl); --accent-ink: var(--gl-ink); --accent-tint: var(--gl-tint); }
+
+.sheet.unfold { animation: unfold .55s var(--ease-out); }
+
+@keyframes unfold {
+	from { clip-path: inset(0 0 72% 0 round 16px); opacity: .7; transform: translateY(-6px); }
+	to { clip-path: inset(0 0 -60px 0 round 16px); opacity: 1; transform: none; }
+}
+
+.sheet-head { margin-bottom: 22px; max-width: 72ch; }
+
+.sheet-head h2 {
+	margin: 0 0 4px;
+	font-size: 22px;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	color: var(--accent-ink);
+}
+
+.lede { margin: 0; color: var(--ink-2); }
+
+.lede strong { color: var(--ink); font-weight: 600; }
+
+.cols {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 8px 48px;
+	align-items: start;
+}
+
+.group { display: grid; gap: 12px; align-content: start; }
+
+.group + .group { margin-top: 26px; }
+
+.cols > .group + .group { margin-top: 0; }
+
+.group h3 {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 650;
+	color: var(--ink-2);
+}
+
+.hint { margin: -4px 0 0; color: var(--ink-3); font-size: 13px; }
+
+.loading .group, .loading .sheet-head .lede { opacity: .45; pointer-events: none; }
+
+/* Fields */
+.field { display: grid; gap: 6px; }
+
+.field > span { font-size: 13px; color: var(--ink-2); }
+
+.input, textarea.input {
+	width: 100%;
+	height: 38px;
+	padding: 0 12px;
+	border: 1px solid var(--seam);
+	border-radius: 10px;
+	background: var(--field);
+	color: var(--ink);
+	font: 14px var(--sans);
+	caret-color: var(--accent);
+	transition: border-color .15s, box-shadow .15s;
+}
+
+.input.mono { font: 14px var(--mono); }
+
+.input.mono::placeholder { font-family: var(--sans); }
+
+textarea.input {
+	height: auto;
+	min-height: 76px;
+	padding: 9px 12px;
+	font: 13px/1.5 var(--mono);
+	resize: vertical;
+}
+
+.input::placeholder { color: var(--ink-3); opacity: 1; }
+
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+
+.input:disabled { opacity: .55; }
+
+.inline-num { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
+
+.inline-num .input { width: 104px; text-align: right; font-family: var(--mono); }
+
+.inline-num > span { min-width: 3.2em; }
+
+.fields-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+.fields-3 > :first-child { grid-column: 1 / -1; }
+
+/* Switches */
+.switch-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+	min-height: 38px;
+	cursor: pointer;
+}
+
+.switch-row small { display: block; color: var(--ink-3); font-size: 12px; }
+
+.switch-row.disabled { opacity: .55; cursor: default; }
+
+.switch {
+	appearance: none;
+	-webkit-appearance: none;
+	position: relative;
+	flex: none;
+	width: 40px;
+	height: 24px;
+	margin: 0;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ink-3) 35%, var(--sheet));
+	cursor: pointer;
+	transition: background-color .2s;
+}
+
+.switch::after {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, .28);
+	transition: transform .25s var(--ease-out);
+}
+
+.switch:checked { background: var(--accent); }
+
+.switch:checked::after { transform: translateX(16px); }
+
+.switch:disabled { cursor: default; }
+
+.switch-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+
+.switch-list .switch-row { border-bottom: 1px dashed var(--seam-soft); padding: 4px 0; }
+
+/* Account row */
+.account {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 14px;
+	border: 1px solid var(--seam);
+	border-radius: 12px;
+	background: var(--field);
+	flex-wrap: wrap;
+}
+
+.avatar {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	flex: none;
+	border-radius: 50%;
+	overflow: hidden;
+	background: var(--accent-tint);
+	color: var(--accent-ink);
+	font-weight: 700;
+}
+
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.who { flex: 1; min-width: 140px; }
+
+.who b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+
+.who small { color: var(--ink-3); }
+
+.actions { display: flex; align-items: center; gap: 20px; margin-left: auto; }
+
+.stack { display: grid; gap: 12px; }
+
+/* Disclosure */
+details.more { border-top: 1px solid var(--seam-soft); padding-top: 10px; }
+
+details.more > summary {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	list-style: none;
+	cursor: pointer;
+	color: var(--ink-2);
+	font-size: 13px;
+	font-weight: 600;
+	padding: 4px 0;
+}
+
+details.more > summary::-webkit-details-marker { display: none; }
+
+details.more > summary .icon { transition: rotate .2s var(--ease-out); width: 16px; height: 16px; }
+
+details.more[open] > summary .icon { rotate: 90deg; }
+
+details.more > .group { margin-top: 12px; }
+
+/* Twitch channels */
+.channels { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.channels li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 10px 8px 8px;
+	border: 1px solid var(--seam);
+	border-radius: 12px;
+	background: var(--field);
+}
+
+.channels .avatar { width: 36px; height: 36px; }
+
+.channels .who small { font-family: var(--mono); }
+
+.count { font: 12px var(--mono); color: var(--ink-3); }
+
+.combo { position: relative; }
+
+.combo .search-icon { position: absolute; left: 12px; top: 10px; color: var(--ink-3); pointer-events: none; }
+
+.combo .input { padding-left: 38px; }
+
+.combo .spinner { position: absolute; right: 12px; top: 11px; }
+
+.suggestions {
+	position: absolute;
+	z-index: 5;
+	left: 0;
+	right: 0;
+	top: calc(100% + 6px);
+	margin: 0;
+	padding: 6px;
+	list-style: none;
+	background: var(--sheet);
+	border: 1px solid var(--seam);
+	border-radius: 12px;
+	box-shadow: 0 6px 12px -6px rgba(var(--shadow), .35);
+}
+
+.suggestions li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 8px;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.suggestions li[aria-selected="true"], .suggestions li:hover { background: var(--accent-tint); }
+
+.suggestions .avatar { width: 28px; height: 28px; font-size: 12px; }
+
+.suggestions small { color: var(--ink-3); font-family: var(--mono); }
+
+.spinner {
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	border: 2px solid var(--seam);
+	border-top-color: var(--accent);
+	animation: spin .8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Open platform */
+.state-line { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--ink-2); font-size: 13px; }
+
+.state-line span { display: inline-flex; align-items: center; gap: 6px; }
+
+.state-line span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--off); }
+
+.state-line span.set::before { background: var(--ok); }
+
+.code-summary {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 14px;
+	border: 1px solid var(--seam);
+	border-radius: 12px;
+	background: var(--field);
+}
+
+.code-summary span { flex: 1; }
+
+.blive-note { margin: 0; color: var(--ink-3); font-size: 12px; }
+
+/* Bilibili identity code box: layout, copy and assets as Bilibili requires (from ChatCore-v2) */
+.BLive {
+	position: relative;
+	padding: 16px;
+	border: 2px solid lightgray;
+	border-radius: 8px;
+	min-width: 0;
+	max-width: 520px;
+	height: 250px;
+	background-color: #fff;
+	background-image: var(--blive-tv);
+	background-size: 30% auto;
+	background-position: 0% 100%;
+	background-repeat: no-repeat;
+	color: #222;
+	font-family: 'Microsoft YaHei', sans-serif;
+	color-scheme: light;
+}
+
+.BLive_close {
+	position: absolute;
+	top: 16px;
+	right: 16px;
+	width: 16px;
+	height: 16px;
+	background: var(--blive-close) center / 16px 16px no-repeat;
+	cursor: pointer;
+}
+
+.BLive_title {
+	text-align: center;
+	font-size: 18px;
+	font-family: 'Microsoft YaHei', sans-serif;
+	font-weight: 500;
+	color: #ff85ad;
+	margin: 16px 0;
+}
+
+.BLive_row { margin: 0 12px; display: flex; align-items: center; }
+
+.BLive_code_row { height: 48px; }
+
+.BLive_code_label {
+	font-size: 16px;
+	font-family: 'Microsoft YaHei', sans-serif;
+	font-weight: bold;
+	padding: 8px 16px;
+	background-color: whitesmoke;
+	border: 2px solid lightgray;
+	border-radius: 4px;
+	min-width: max-content;
+	color: #222;
+}
+
+.BLive_code_input {
+	flex: 1;
+	min-width: 0;
+	font-size: 16px;
+	font-family: 'Microsoft YaHei', sans-serif;
+	height: auto;
+	margin: 0 0 0 -2px;
+	padding: 8px 36px 8px 16px;
+	border: 2px solid lightgray;
+	border-radius: 4px;
+	box-shadow: none;
+	background: #fff;
+	color: #222;
+	outline: none;
+}
+
+.BLive_code_input:focus { border-color: #ff85ad; }
+
+.BLive_code_input::placeholder { color: #8a8a8a; }
+
+.BLive_code_clear {
+	flex: none;
+	min-width: 16px;
+	height: 16px;
+	margin-left: -28px;
+	background: var(--blive-clear) center / 16px 16px no-repeat;
+	cursor: pointer;
+}
+
+.BLive_code_promote_icon {
+	width: 24px;
+	height: 24px;
+	background: var(--blive-question) center / 24px 24px no-repeat;
+}
+
+.BLive_code_promote_text {
+	color: lightgray;
+	font-size: 14px;
+	font-family: 'Microsoft YaHei', sans-serif;
+	margin-left: 4px;
+}
+
+.BLive_code_get_text {
+	color: #ff85ad;
+	font-size: 14px;
+	font-family: 'Microsoft YaHei', sans-serif;
+	text-decoration: none;
+}
+
+.BLive_submit {
+	display: inline-block;
+	background-color: #ff85ad;
+	color: white;
+	font-size: 16px;
+	font-family: 'Microsoft YaHei', sans-serif;
+	border-radius: 4px;
+	padding: 8px 32px;
+	margin: 8px;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.BLive_submit[aria-disabled="true"] { opacity: .6; cursor: default; }
+
+.BLive label { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+.BLive_code_save { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+.BLive_code_save + span {
+	display: inline-block;
+	padding-left: 24px;
+	min-height: 18px;
+	background-image: var(--blive-ellipse);
+	background-size: 18px 18px;
+	background-position: 0 50%;
+	background-repeat: no-repeat;
+	transition: all 0.5s;
+}
+
+.BLive_code_save:checked + span { background-image: var(--blive-vector); }
+
+.BLive_code_save:focus-visible + span { outline: 2px solid #ff85ad; outline-offset: 2px; border-radius: 4px; }
+
+.BLive_code_save_label {
+	font-size: 14px;
+	font-family: 'Microsoft YaHei', sans-serif;
+	font-weight: 500;
+	color: gray;
+}
+
+/* Footer */
+footer {
+	margin-top: auto;
+	padding: 48px 0 40px;
+	color: var(--ink-2);
+}
+
+.foot {
+	display: grid;
+	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+	gap: 32px;
+	border-top: 1px solid var(--seam);
+	padding-top: 26px;
+}
+
+.foot h2 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+
+.foot p { margin: 0; max-width: 68ch; }
+
+.foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.foot a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
+
+.foot a svg { width: 18px; height: 18px; fill: currentColor; }
+
+.bye { margin-top: 18px; font-size: 13px; color: var(--ink-3); }
+
+/* Toasts */
+.toasts {
+	position: fixed;
+	left: 50%;
+	bottom: 24px;
+	z-index: 20;
+	display: grid;
+	gap: 8px;
+	justify-items: center;
+	transform: translateX(-50%);
+	width: min(92vw, 520px);
+	pointer-events: none;
+}
+
+.toast {
+	padding: 10px 16px;
+	border-radius: 12px;
+	background: var(--ink);
+	color: var(--on-ink);
+	box-shadow: 0 14px 30px -14px rgba(var(--shadow), .6);
+	animation: toast .35s var(--ease-out);
+}
+
+.toast.bad { background: var(--bad); color: var(--on-ink); }
+
+@keyframes toast { from { transform: translateY(14px); opacity: 0; } }
+
+/* Narrow windows (next to OBS) */
+@media (max-width: 900px) {
+	.cols { grid-template-columns: minmax(0, 1fr); }
+	.cols > .group + .group, .cols > div + div { margin-top: 26px; }
+	.fields-3 { grid-template-columns: minmax(0, 1fr); }
+	.foot { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 720px) {
+	.wrap { padding: 0 16px; }
+	.rail { gap: 12px; overflow-x: auto; padding-bottom: 22px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; scroll-snap-type: x mandatory; }
+	.rail::before { left: 16px; right: 16px; }
+	.tag { flex: 0 0 74%; max-width: none; scroll-snap-align: center; }
+	.sheet { padding: 22px 18px 24px; border-radius: 14px; }
+	.switch-list { grid-template-columns: minmax(0, 1fr); }
+	.top { gap: 10px; }
+	.save-area { margin-left: auto; }
+}
+
+@media (max-width: 420px) {
+	.BLive { padding: 12px 8px; }
+	.BLive_row { margin: 0 4px; }
+	.BLive_code_label { padding: 8px 10px; }
+	.BLive_code_promote_text { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Bilibili identity code box images (from ChatCore-v2 statics/images/blive) */
+:root {
+	--blive-tv: url("data:image/png;base64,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");
+	--blive-close: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAA4CAYAAACyutuQAAAABHNCSVQICAgIfAhkiAAAAmxJREFUaIHd2s9t2zAUx/HvowaoR8gGUSaoO4ouAYRc0g2yQXNoYDQXtyN0gmiDZgR3glQDmOzBVpG4MkVK/Ne+ow0R/ADW4zN+hP+sBGCz2V5oJZ8MrI8fdkqbj23b7HJu7lzZ9iubzfZir+QHsDp57peI+XBz3Twn37GlHh63tTHyxMh+K22u1L7ifuRLgJUx8vTwuK3jb9OtLBiA1b7iXmHkvWWNYlATmEMZuVQc3yNLZUc5YQAQUYjpHNbMhnLHAOhOVXtugd5h7eQoPwx9pblTbdvsRMyawlC+GBGzbttm9+f9OS7QAe8cFoja0udghr28aQgloJZgYKTD5UQtxcCZlp0DFQIDljMoJSoUBiYOVV9Upc2V70AbEgOgbE/fXDfPPi39OBc6V2gMTIDAE2Xk0mFjQBwMOIDAByVTcyEQDwOOIHBF6W5qnZgY8ADBJKqvNHe252NjwBMEB1SlTY2Y7xxgPZhvlTa1rcOlwMD0f6EglQoDCUApMRAZlBoDEUE5MBAJlAsDEUA5MRAYlBsDAUElYCAQqBQMBACVhIGFoNIwsABUIgZmgkrFwAxQyRjwBMXChEwQnUExMSETRKc/eDF/ZqETxElQ9HcmcIJoBSVqAEETxLOgZN0scII4CkrZmkMniH+BUp8zoRPEscAry6EZKu04jSSzTgAhUPJqoSLGmaUo212fsUoymy1B2e76nFayQdM3l3rdKOTzl68vTIOST80wL0F0ueuTBQPzEsSpuz7ZMEP5Joi2uz7ZMUP5JIiqbZvd27xHfg55TwmYoVwTxCT5UMiyNIq+0qb2TvBy19wE8Z+t3xtH7z0ODXfYAAAAAElFTkSuQmCC");
+	--blive-clear: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAABHNCSVQICAgIfAhkiAAAAdlJREFUWIXF2U1O40AQhuG32jNka04CrRFiCychN4lzE9+E2aLRqMlNzDKAKRbEkifjOP1rauOFXdEjWe76uiMAT393G1TXQC0q7c8fH1trbceC5Zyr397NRkXXQIdIe/vraitPf1yDyObo+eeLSu+XQjrn6tdeHoHrf26obg0iDxM916+9PDrn6m/DAYg8GODyRG9x5Czuqy6Nou3MbxRDeuBQtDWrigbYLYn0wQG7VUUjo4bfwNVMQ5YPxxd3UemdtbaTo8aiyFAcgIzvlETG4P4DlkLG4iaBuZEpuJPAXMhU3CwwFZkDdxYYi8yF8wKGIgFy4byBIcjDNQsOAoDgjZyrIBwEAiEJGYyDCCBEIaNwEAmEIGQ0DsDENI1KMz1zslJe8bmlZFzRKSj2IwnBDRWFjFlmYnBDBSNDF+qzE+JwzRbVQkad1/gCyJknfcNC0GzNmSd94lbU4M+FPBdYk1JJDuRc5M8SmVKRpzZN2fJcKnJq25kVl4o83rgXwaUgx0cfRXGxSFkSF4M0+55mSRyAtbY7TJ3ZU7V9T2OEyRPWYrihfJDC1wnry9K4oTyQLwadPGEtjhtqFqnaCsDhpH8N1Iq2q4rmO/6G2Pc0gqyBDtX29sY2n/wuNLBHmtl5AAAAAElFTkSuQmCC");
+	--blive-question: url("data:image/png;base64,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");
+	--blive-ellipse: url("data:image/png;base64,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");
+	--blive-vector: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAABHNCSVQICAgIfAhkiAAABJ1JREFUaIHVm09e4kgUx7+voNvlcINmTjBum14IJ2jnBI0naGc7ClQLzlY9gXgC8QTiQtzqCQZvoLvGhrxZJDj8S0jIH+D3+bAwqaq8ry+Vqrz3IqSoWu+fPREti6NFRygKFHF/k+or9I3SVyN9Vek2S3/fpWWTJDmYvbUFZyf3TZF9gXKcsRS6gnbMYHRlK/YlIROTAbYPzfJIzXdB95MYb1aKdHLiXNjPtW7csWIBu6DSiOvNsFLo5kR/xAFfCdje2oJ+zJ+pUF31wnEkSlvehn+tcqtHBj7uNfcNcgkUovZNWC8OetAq1TpROpkojRu91plBrlk/LEDBINeNXussSqdQHra3tjDa+XCZ1kMprhTp5Aa/DsLc4kuB3aUmfwvsJmJdeno0g2FlGXQg8BbBjrUUOnAOj3Y+XLI9sAC7ns2+8gWu907PN3XOBknQ/Xrv9Nz//AJ5S891emalLwf9c9GSNQfszdt/2YylJ45ezGD4++x8nrulnZ38OdsPC1DwWKY05WH70Cw7KrfZ2ZS+jGhlcu+dnzzpvQhsgfQOpQuASBX45NdypNIAry0THt4W76rIQfPzUXvyWL3XagPf/PpMevl9Djsqh+mYmJwWwQKclI6rwKtfv0k2A+6TGfiavInJyQ92osVjQPevHqMLPNrJVxO0LXEtg3VhZC9ojDGjAXd3kqSBSWq5Z9+3wIEaM3pzOPi/sy6FgW3ct0K+trqMsqlP57CwUcJMRrRiHCebAFwUpQEL4DiU84gUQ5gQeqGPq7RgARAp5kGLgXEA1R8nX2p24ohdttCvqlRh3SsUDUigt2Zg3WPuQn+12kV9TEkdFkA+GeZzPZNm+OZ4koTOBhaA4pIwbfBylQR0hrBAiLh0/b5pg87Hgc4aFsIE4kUatYfTwAuuAr0OWHCBn5c1EtXLJKHXBQs8G9B+mJZJQa8RFtC+AemHbR4Xer2wANI3aDgPv3dZEXr9sIBq3xjzf7wnrKJCbwQsYAxdAaj3WrrKAGFA7EOzvCxjnwUswEnpWLxlyX9HFaQwnt4U2DGjATe/uuowYaD9lB0sqJg2eMC5wbAdZ7BVoLOEBcj9/NWBcdTSzb/cxBkwCnTWsMDNOMf0vrU0or4pxrAKA70G2Cm2qTf/eq/ZTSKg5/f0Xgcs6N1JqVYe/zWVWzKCdZTYAT1RvWzct/YEubBfjh7t/enuSGjoGsLBRrBTts02SCt8syZdeRugd829HprB8JCAPM0W6dVjmdIcsK3YFwetZmJSinLQ6qJqnoUBALc2Qi7SNystyYVfSWJg/rvea3XY8KziAs3N20kFhnjMYFhFeUrcpLSkPC2at5MKV3r4Md9F+CM5y1KQ8mTehuVlpYdLg3i2Yl/M27BMzK1nyroJAwsR66XdCjf9vrpdaUguTkpHocs1Vi0QbwO/Re2bsF4dtJpqgTi4S5YZDIsknFuKqCszGBajwkICH3k4is2ugkDvjGAz/8hjVl4VwSHprdk3RvR87Z/xzMr9VCBfdWsu4npd79zS/mF74z7U8pN9aJYdh7JbZaBFkCLz1QPPbvZD+m7cmG4SnvTTf/+vgxtuWbEGAAAAAElFTkSuQmCC");
+}
+</style>
 </head>
-<body class="grey lighten-3" style="height: 100%; min-height: 100%">
-<header>
-	<nav>
-		<div class="nav-wrapper">
-			<div class="brand-logo">CatCore 😺</div>
-			<ul id="nav-mobile" class="right">
-				<li>Version {libVersion}</li>
-			</ul>
-		</div>
-	</nav>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+	<symbol id="i-cat" viewBox="0 0 32 32"><path d="M5 25V10l4-6 4 5h6l4-5 4 6v15c0 2-2 3-4 3H9c-2 0-4-1-4-3z"/><circle cx="12" cy="17" r="1.3" fill="currentColor" stroke="none"/><circle cx="20" cy="17" r="1.3" fill="currentColor" stroke="none"/><path d="M14.5 21.2l1.5 1 1.5-1"/></symbol>
+	<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+	<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+	<symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
+	<symbol id="i-in" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l4 4-4 4M13 12H3"/></symbol>
+	<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+	<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+	<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<header class="wrap top">
+	<div class="brand">
+		<svg class="icon mark" aria-hidden="true"><use href="#i-cat"/></svg>
+		<h1>CatCore</h1>
+		<span class="version">v{libVersion}</span>
+	</div>
+	<div class="lang" role="group" data-i18n-label="language">
+		<button type="button" data-lang="zh" aria-pressed="false">中文</button>
+		<button type="button" data-lang="en" aria-pressed="false">EN</button>
+		<button type="button" data-lang="ja" aria-pressed="false">日本語</button>
+	</div>
+	<div class="save-area">
+		<span id="dirty" class="dirty" data-i18n="unsaved" hidden></span>
+		<button id="SaveButton" class="btn" type="button">
+			<svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>
+			<span data-i18n="save"></span>
+		</button>
+	</div>
 </header>
 
-<main>
-	<div class="container">
-		<div class="row" style="margin-top: 1rem">
-			<div class="col s4 m6">
-				<div class="card">
-					<div class="card-content twitch-header white-text">
-						<span class="card-title">Twitch Settings</span>
-					</div>
-
-					<div class="card-content" style="position:relative;">
-						<div id="twitch-loading-spinner" class="spinner-wrapper">
-							<div class="preloader-wrapper big active">
-								<div class="spinner-layer twitch-spinner-color">
-									<div class="circle-clipper left">
-										<div class="circle"></div>
-									</div>
-									<div class="gap-patch">
-										<div class="circle"></div>
-									</div>
-									<div class="circle-clipper right">
-										<div class="circle"></div>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<div class="row">
-							<p class="caption">Login</p>
-						</div>
-						<div class="row">
-							<a id="twitch-login-button" class="waves-effect waves-light btn twitch-button"
-							   href="/api/twitch/login">
-								Login on Twitch
-							</a>
-							<a id="twitch-logout-button" class="waves-effect waves-light btn red darken-1 hide"
-							   href="/api/twitch/logout">
-								Logout from Twitch
-							</a>
-						</div>
-
-						<div class="row">
-							<p class="caption">Channels</p>
-						</div>
-
-						<div id="twitch-channels-container-notloggedin" class="row valign-wrapper">
-							<span>You have to be logged in on Twitch first before you can manage the channels</span>
-						</div>
-
-						<div id="twitch-channels-container" class="row hide">
-							<ul id="twitch-channels" class="collection">
-								<!-- Will be filled in with /api/twitch/state endpoint data -->
-							</ul>
-
-							<div style="display: flex; flex-direction: row; flex-wrap: nowrap; align-content: center;">
-								<div class="input-field" style="flex: 1 1 auto">
-									<i class="material-icons prefix">person_search</i>
-									<input type="text" id="additionalchannel-input" class="autocomplete">
-									<label id="additionalchannel-input-label" for="additionalchannel-input">Add additional channel by filling in the channel name</label>
-									<span class="helper-text">This can be found in the url (eg: https://www.twitch.tv/<b>realeris</b>)</span>
-								</div>
-								<div id="additionalchannel-loading-spinner" class="preloader-wrapper small active" style="flex: 0 1 auto; align-self: center; margin-left: 1rem; visibility: collapse">
-									<div class="spinner-layer twitch-spinner-color">
-										<div class="circle-clipper left">
-											<div class="circle"></div>
-										</div><div class="gap-patch">
-										<div class="circle"></div>
-									</div><div class="circle-clipper right">
-										<div class="circle"></div>
-									</div>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<div class="row">
-							<p class="caption">Emote settings</p>
-						</div>
-						<div class="row">
-							<div class="switch">
-								<label>
-									<input id="ParseBttvEmotes" type="checkbox">
-									<span class="lever"></span>
-									Parse BTTV Emotes
-								</label>
-							</div>
-						</div>
-
-						<div class="row">
-							<div class="switch">
-								<label>
-									<input id="ParseFfzEmotes" type="checkbox">
-									<span class="lever"></span>
-									Parse FFZ Emotes
-								</label>
-							</div>
-						</div>
-
-						<div class="row">
-							<div class="switch">
-								<label>
-									<input id="ParseTwitchEmotes" type="checkbox">
-									<span class="lever"></span>
-									Parse Twitch Emotes
-								</label>
-							</div>
-						</div>
-
-						<div class="row">
-							<div class="switch">
-								<label>
-									<input id="ParseCheermotes" type="checkbox">
-									<span class="lever"></span>
-									Parse Cheermotes
-								</label>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<div class="col s4 m6">
-				<div class="card">
-					<div class="card-content grey darken-1 white-text">
-						<span class="card-title">Global settings</span>
-					</div>
-
-					<div class="card-content" style="position: relative;">
-						<div id="global-loading-spinner" class="spinner-wrapper">
-							<div class="preloader-wrapper big active">
-								<div class="spinner-layer global-spinner-color">
-									<div class="circle-clipper left">
-										<div class="circle"></div>
-									</div>
-									<div class="gap-patch">
-										<div class="circle"></div>
-									</div>
-									<div class="circle-clipper right">
-										<div class="circle"></div>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<div class="row">
-							<p class="caption">Web app</p>
-						</div>
-						<div class="row">
-							<div class="switch">
-								<label>
-									<input id="LaunchInternalApiOnStartup" type="checkbox" onchange="OnInternalApiStateChanged()">
-									<span class="lever"></span>
-									Launch internal API on startup
-								</label>
-							</div>
-						</div>
-						<div class="row">
-							<div class="switch disabled">
-								<label>
-									<input id="LaunchWebPortalOnStartup" type="checkbox">
-									<span class="lever"></span>
-									Launch Web Portal on startup
-								</label>
-							</div>
-						</div>
-
-						<div class="row">
-							<p class="caption">Global settings</p>
-						</div>
-						<div class="row">
-							<div class="switch">
-								<label>
-									<input id="ParseEmojis" type="checkbox">
-									<span class="lever"></span>
-									Parse Emojis
-								</label>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-
-		<div class="row center-align">
-			<button id="SaveButton" class="btn waves-effect waves-light" onclick="SaveSettings(event)">Save settings
-				<i class="material-icons right">send</i>
-			</button>
-		</div>
+<main class="wrap">
+	<div id="offline" class="notice" role="alert" hidden>
+		<svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+		<span data-i18n="offline"></span>
 	</div>
+
+	<div class="rail" role="tablist" data-i18n-label="platforms">
+		<button class="tag" type="button" role="tab" id="tag-twitch" data-platform="twitch" aria-controls="sheet-twitch" aria-selected="false">
+			<span class="tag-name">Twitch</span>
+			<span class="tag-line" id="tag-twitch-line">…</span>
+			<span class="stamp" id="tag-twitch-stamp" data-state="off">…</span>
+			<span class="edited" data-i18n="stUnsaved" hidden></span>
+		</button>
+		<button class="tag" type="button" role="tab" id="tag-bilibili" data-platform="bilibili" aria-controls="sheet-bilibili" aria-selected="false">
+			<span class="tag-name"><span data-i18n="bilibili"></span></span>
+			<span class="tag-line" id="tag-bilibili-line">…</span>
+			<span class="stamp" id="tag-bilibili-stamp" data-state="off">…</span>
+			<span class="edited" data-i18n="stUnsaved" hidden></span>
+		</button>
+		<button class="tag" type="button" role="tab" id="tag-global" data-platform="global" aria-controls="sheet-global" aria-selected="false">
+			<span class="tag-name"><span data-i18n="global"></span></span>
+			<span class="tag-line" id="tag-global-line">…</span>
+			<span class="stamp" id="tag-global-stamp" data-state="off">…</span>
+			<span class="edited" data-i18n="stUnsaved" hidden></span>
+		</button>
+	</div>
+
+	<!-- Twitch -->
+	<section class="sheet loading" id="sheet-twitch" data-platform="twitch" role="tabpanel" aria-labelledby="tag-twitch" hidden>
+		<div class="sheet-head">
+			<h2>Twitch</h2>
+			<p class="lede" data-i18n="twLede"></p>
+		</div>
+		<div class="cols">
+			<div>
+				<div class="group">
+					<h3 data-i18n="account"></h3>
+					<div id="twitch-loggedout" class="stack">
+						<p class="hint" data-i18n="twLoginHint"></p>
+						<div><a id="twitch-login-button" class="btn platform" href="/api/twitch/login">
+							<svg class="icon" aria-hidden="true"><use href="#i-in"/></svg><span data-i18n="twLogin"></span></a></div>
+					</div>
+					<div id="twitch-loggedin" class="stack" hidden>
+						<div class="account" id="twitch-own"></div>
+					</div>
+				</div>
+				<div class="group">
+					<div class="switch-row" style="cursor:default">
+						<h3 data-i18n="twChannels"></h3>
+						<span class="count" id="twitch-count"></span>
+					</div>
+					<p class="hint" id="twitch-channels-notloggedin" data-i18n="twNeedLogin"></p>
+					<div id="twitch-channels-container" class="stack" hidden>
+						<ul class="channels" id="twitch-channels"></ul>
+						<label class="field">
+							<span data-i18n="twAdd"></span>
+							<span class="combo">
+								<svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+								<input class="input" id="additionalchannel-input" type="text" autocomplete="off" spellcheck="false"
+									   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="additionalchannel-list" data-i18n-ph="twAddPh">
+								<span class="spinner" id="additionalchannel-loading-spinner" hidden></span>
+								<ul class="suggestions" id="additionalchannel-list" role="listbox" hidden></ul>
+							</span>
+						</label>
+						<p class="hint" data-i18n-html="twAddHint"></p>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="group">
+					<h3 data-i18n="emotes"></h3>
+					<label class="switch-row"><span data-i18n="ParseBttvEmotes"></span><input class="switch" type="checkbox" role="switch" id="ParseBttvEmotes"></label>
+					<label class="switch-row"><span data-i18n="ParseFfzEmotes"></span><input class="switch" type="checkbox" role="switch" id="ParseFfzEmotes"></label>
+					<label class="switch-row"><span data-i18n="ParseTwitchEmotes"></span><input class="switch" type="checkbox" role="switch" id="ParseTwitchEmotes"></label>
+					<label class="switch-row"><span data-i18n="ParseCheermotes"></span><input class="switch" type="checkbox" role="switch" id="ParseCheermotes"></label>
+				</div>
+				<div class="group" id="twitch-logout-group" hidden>
+					<h3 data-i18n="twLogoutTitle"></h3>
+					<p class="hint" data-i18n="twLogoutHint"></p>
+					<div><a id="twitch-logout-button" class="btn danger small" href="/api/twitch/logout">
+						<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg><span data-i18n="twLogout"></span></a></div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Bilibili -->
+	<section class="sheet loading" id="sheet-bilibili" data-platform="bilibili" role="tabpanel" aria-labelledby="tag-bilibili" hidden>
+		<div class="sheet-head">
+			<h2 data-i18n="bilibili"></h2>
+			<p class="lede" id="bilibili-status-detail" aria-live="polite"></p>
+		</div>
+		<div class="cols">
+			<div>
+				<div class="group" id="bili-connection-group">
+					<label class="switch-row"><span data-i18n="biliEnable"></span><input class="switch" type="checkbox" role="switch" id="bili-Enabled"></label>
+				</div>
+
+				<div class="group" id="bili-open-group">
+					<h3 data-i18n="openTitle"></h3>
+					<p class="hint" data-i18n="openHint"></p>
+					<div class="fields-3">
+						<label class="field"><span>App ID</span><input class="input mono" id="bili-OpenPlatformAppId" type="text" autocomplete="off" spellcheck="false"></label>
+						<label class="field"><span>Access Key ID</span><input class="input mono" id="bili-OpenPlatformAccessKeyId" type="password" autocomplete="off" data-i18n-ph="keepEmpty"></label>
+						<label class="field"><span>Access Key Secret</span><input class="input mono" id="bili-OpenPlatformAccessKeySecret" type="password" autocomplete="off" data-i18n-ph="keepEmpty"></label>
+					</div>
+					<div class="state-line" id="bili-credentials-state"></div>
+
+					<div class="code-summary" id="bili-code-summary" hidden>
+						<span id="bili-code-summary-text"></span>
+						<button class="btn ghost small" type="button" id="bili-code-edit" data-i18n="codeEdit"></button>
+					</div>
+					<div class="BLive" id="bili-blive">
+						<div class="BLive_close" id="BLive_close" role="button" tabindex="0" aria-label="关闭"></div>
+						<div class="BLive_title">认证身份后可开启玩法</div>
+						<div class="BLive_row BLive_code_row">
+							<div class="BLive_code_label">身份码</div>
+							<input class="BLive_code_input" id="bili-IdentityCode" type="password" autocomplete="off" placeholder="请输入身份码" aria-label="身份码">
+							<div id="BLive_code_clear" class="BLive_code_clear" role="button" tabindex="0" aria-label="清除"></div>
+						</div>
+						<div class="BLive_row" style="justify-content: space-between; margin-top: 8px">
+							<div class="BLive_row" style="margin: 0"><div class="BLive_code_promote_icon"></div><span class="BLive_code_promote_text">在获取推流地址处可获取身份码</span></div>
+							<a class="BLive_code_get_text" href="https://link.bilibili.com/p/center/index#/my-room/start-live" target="_blank" rel="noopener">去获取</a>
+						</div>
+						<div style="display: grid; justify-content: center;">
+							<a class="BLive_submit" id="BLive_submit" role="button" tabindex="0">开启玩法</a>
+							<label><input class="BLive_code_save" type="checkbox" id="bilibili_identity_code_save" checked><span class="BLive_code_save_label">记住身份码</span></label>
+						</div>
+					</div>
+					<p class="blive-note" id="bili-blive-note" data-i18n="bliveNote"></p>
+					<details class="more">
+						<summary><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg><span data-i18n="signTitle"></span></summary>
+						<div class="group">
+							<p class="hint" data-i18n="signHint"></p>
+							<label class="switch-row"><span data-i18n="signUse"></span><input class="switch" type="checkbox" role="switch" id="bili-UseSignService"></label>
+							<label class="field"><span data-i18n="signUrl"></span><input class="input mono" id="bili-SignServiceUrl" type="url" spellcheck="false" placeholder="https://"></label>
+							<label class="field"><span>Token</span><input class="input mono" id="bili-SignServiceToken" type="password" autocomplete="off" data-i18n-ph="keepEmpty"></label>
+						</div>
+					</details>
+				</div>
+			</div>
+
+			<div>
+				<div class="group">
+					<h3 data-i18n="showInGame"></h3>
+					<div class="switch-list" id="bili-toggles-messages"></div>
+				</div>
+				<div class="group">
+					<h3 data-i18n="namePrefix"></h3>
+					<div class="switch-list" id="bili-toggles-names"></div>
+				</div>
+				<div class="group">
+					<h3 data-i18n="giftsAndText"></h3>
+					<div class="switch-list" id="bili-toggles-other"></div>
+					<label class="switch-row" style="cursor:default" id="bili-gift-window-row"><span data-i18n="giftWindow"></span>
+						<span class="inline-num"><input class="input" id="bili-GiftCombineWindowMs" type="number" min="500" max="30000" step="500"><span data-i18n="ms"></span></span></label>
+				</div>
+				<div class="group">
+					<h3 data-i18n="blockTitle"></h3>
+					<p class="hint" data-i18n="blockHint"></p>
+					<label class="field"><span data-i18n="blockIds"></span><textarea class="input" id="bili-BlockedUserIds" rows="3" spellcheck="false"></textarea></label>
+					<label class="field"><span data-i18n="blockNames"></span><textarea class="input" id="bili-BlockedUserNames" rows="3" spellcheck="false"></textarea></label>
+					<label class="field"><span data-i18n="blockWords"></span><textarea class="input" id="bili-BlockedKeywords" rows="3" spellcheck="false"></textarea></label>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Global -->
+	<section class="sheet loading" id="sheet-global" data-platform="global" role="tabpanel" aria-labelledby="tag-global" hidden>
+		<div class="sheet-head">
+			<h2 data-i18n="global"></h2>
+			<p class="lede" data-i18n="glLede"></p>
+		</div>
+		<div class="cols">
+			<div class="group">
+				<h3 data-i18n="webApp"></h3>
+				<label class="switch-row"><span><span data-i18n="LaunchInternalApiOnStartup"></span><small data-i18n="apiHint"></small></span>
+					<input class="switch" type="checkbox" role="switch" id="LaunchInternalApiOnStartup"></label>
+				<label class="switch-row" id="portal-row"><span><span data-i18n="LaunchWebPortalOnStartup"></span><small data-i18n="portalHint"></small></span>
+					<input class="switch" type="checkbox" role="switch" id="LaunchWebPortalOnStartup"></label>
+			</div>
+			<div class="group">
+				<h3 data-i18n="chat"></h3>
+				<label class="switch-row"><span data-i18n="ParseEmojis"></span><input class="switch" type="checkbox" role="switch" id="ParseEmojis"></label>
+			</div>
+		</div>
+	</section>
 </main>
 
-<footer class="page-footer footer">
-	<div class="container">
-		<div class="row">
-			<div class="col l6 s12">
-				<h5 class="white-text">Heya there</h5>
-				CatCore is a library which provides a shared connection to mods and other applications for Twitch (and other future streaming platforms).
-				However, it has a cost to keep the authentication service up-and-running. If you like what I'm doing, please consider supporting this project using my Patreon link on the right ^^<br />
-				~ Eris
-			</div>
-			<div class="col l4 offset-l2 s12">
-				<h5 class="white-text">Links</h5>
-				<ul>
-					<li>
-						<a class="white-text" href="https://www.patreon.com/bePatron?u=56168874" target="_blank">
-							<span style="display: inline-flex">
-							<svg xmlns="http://www.w3.org/2000/svg" style="fill: white; align-self: center; stroke-width: 1px; width: 1.8rem; height: 1.8rem" viewBox="0 0 569 546">
-								<g>
-									<circle cx="362.589996" cy="204.589996" data-fill="1" id="Oval" r="204.589996"></circle>
-									<rect data-fill="2" height="545.799988" id="Rectangle" width="100" x="0" y="0"></rect>
-								</g>
-							</svg>
-							<span style="height: 1px; width: 0.5rem"></span>
-							Support on Patreon
-							</span>
-						</a>
-					</li>
-					<li>
-						<a class="white-text" href="https://github.com/ErisApps/CatCore" target="_blank">
-							<span style="display: inline-flex">
-							<svg xmlns="http://www.w3.org/2000/svg" style="fill: white; align-self: center; stroke-width: 1px; width: 1.8rem; height: 1.8rem" viewBox="0 0 24 24">
-								<path
-									d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-							</svg>
-							<span style="height: 1px; width: 0.5rem"></span>
-							View project on GitHub
-							</span>
-						</a>
-					</li>
-				</ul>
-			</div>
+<footer class="wrap">
+	<div class="foot">
+		<div>
+			<h2 data-i18n="heya"></h2>
+			<p data-i18n="erisNote"></p>
+			<p style="margin-top:6px">~ Eris</p>
+		</div>
+		<div>
+			<h2 data-i18n="links"></h2>
+			<ul>
+				<li><a href="https://www.patreon.com/bePatron?u=56168874" target="_blank" rel="noopener">
+					<svg viewBox="0 0 569 546" aria-hidden="true"><circle cx="362.59" cy="204.59" r="204.59"/><rect width="100" height="545.8"/></svg>
+					<span data-i18n="patreon"></span></a></li>
+				<li><a href="https://github.com/ErisApps/CatCore" target="_blank" rel="noopener">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+					<span data-i18n="github"></span></a></li>
+			</ul>
 		</div>
 	</div>
-	<div class="footer-copyright">
-		<div class="container">
-			<span class="white-text">Have fun and enjoy streaming ^^</span>
-		</div>
-	</div>
+	<p class="bye" data-i18n="bye"></p>
 </footer>
 
-<!-- Compiled and minified JavaScript -->
-<!-- Cloudflare cdnjs replacement for the discontinued polyfill CDN (see issue #8) -->
-<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=default,fetch&flags=gated"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
+<!--BILIBILI_EXTENSION-->
 <script>
-	const launchInternalApiOnStartupSwitch = document.getElementById("LaunchInternalApiOnStartup");
-	const launchWebPortalOnStartupSwitch = document.getElementById("LaunchWebPortalOnStartup");
-	const saveButtonElement = document.getElementById("SaveButton");
+"use strict";
 
-	let twitchChannelData;
-	let additionalTwitchChannelsSuggestionsData;
-	let additionalTwitchChannelsAutocompleteInstance;
+// ---------- Text ----------
+const TEXT = {
+	language: ["语言", "Language", "言語"],
+	platforms: ["平台", "Platforms", "プラットフォーム"],
+	save: ["保存设置", "Save settings", "設定を保存"],
+	saving: ["正在保存…", "Saving…", "保存中…"],
+	unsaved: ["有未保存的更改", "Unsaved changes", "未保存の変更があります"],
+	saved: ["设置已保存", "Settings saved", "設定を保存しました"],
+	saveFailed: ["保存失败：{0}。请确认 Beat Saber 仍在运行。", "Couldn't save {0}. Make sure Beat Saber is still running.", "{0} を保存できませんでした。Beat Saber が起動しているか確認してください。"],
+	loadFailed: ["无法加载 {0} 设置", "Couldn't load the {0} settings", "{0} の設定を読み込めませんでした"],
+	offline: ["连接不上游戏。请确认 Beat Saber 正在运行，然后刷新此页。", "Can't reach the game. Make sure Beat Saber is running, then reload this page.", "ゲームに接続できません。Beat Saber が起動していることを確認して、このページを再読み込みしてください。"],
+	bilibili: ["哔哩哔哩", "Bilibili", "ビリビリ"],
+	global: ["通用", "General", "全般"],
+	account: ["账号", "Account", "アカウント"],
 
-	// Helper methods
-	function debounce(func, timeout) {
-		let timer;
-		return (...args) => {
-			clearTimeout(timer);
-			timer = setTimeout(() => {
-				func.apply(this, args);
-			}, timeout);
+	// Tags
+	stOk: ["已连接", "Connected", "接続中"],
+	stLoggedIn: ["已登录", "Signed in", "ログイン済み"],
+	stLoggedOut: ["未登录", "Signed out", "未ログイン"],
+	stOff: ["未启用", "Off", "オフ"],
+	stConnecting: ["连接中", "Connecting", "接続しています"],
+	stRetrying: ["重连中", "Reconnecting", "再接続中"],
+	stError: ["出错", "Error", "エラー"],
+	stOnline: ["在线", "Online", "オンライン"],
+	stOffline: ["离线", "Offline", "オフライン"],
+	stUnsaved: ["待保存", "Unsaved", "未保存"],
+	twLine: ["{0} · {1} 个频道", "{0} · {1} channels", "{0} · {1} チャンネル"],
+	twLineOut: ["登录后才能接收聊天", "Sign in to receive chat", "ログインするとチャットを受信できます"],
+	biLineRoom: ["房间 {0}", "Room {0}", "ルーム {0}"],
+	biLineOff: ["未启用", "Not enabled", "無効"],
+	glLine: ["内置 API · 端口 8338", "Internal API · port 8338", "内部 API · ポート 8338"],
+
+	// Twitch
+	twLede: ["登录你的 Twitch 账号，选择要接收聊天的频道。", "Sign in with Twitch and pick the channels whose chat you want in game.", "Twitch にログインして、チャットを受信するチャンネルを選びます。"],
+	twLoginHint: ["登录后才能管理频道。", "You need to sign in before you can manage channels.", "チャンネルを管理するにはログインが必要です。"],
+	twLogin: ["登录 Twitch", "Sign in with Twitch", "Twitch でログイン"],
+	twLogout: ["退出 Twitch", "Sign out of Twitch", "Twitch からログアウト"],
+	twLogoutTitle: ["退出登录", "Sign out", "ログアウト"],
+	twLogoutHint: ["退出后将不再接收任何 Twitch 聊天。", "Signing out stops all Twitch chat.", "ログアウトすると Twitch のチャットはすべて止まります。"],
+	twChannels: ["频道", "Channels", "チャンネル"],
+	twNeedLogin: ["请先登录 Twitch，再管理频道。", "Sign in with Twitch first to manage channels.", "先に Twitch にログインしてください。"],
+	twAdd: ["添加其他频道", "Add another channel", "ほかのチャンネルを追加"],
+	twAddPh: ["输入频道名，至少 3 个字符", "Type a channel name (3+ characters)", "チャンネル名を入力（3 文字以上）"],
+	twAddHint: ["频道名就是网址里的那一段，例如 https://www.twitch.tv/<b>realeris</b>", "The channel name is the last part of the URL, e.g. https://www.twitch.tv/<b>realeris</b>", "チャンネル名は URL の最後の部分です（例：https://www.twitch.tv/<b>realeris</b>）"],
+	twYou: ["你", "you", "あなた"],
+	twReceive: ["接收", "Receive", "受信"],
+	twRemove: ["移除 {0}", "Remove {0}", "{0} を削除"],
+	twLimit: ["除了你自己的频道，最多还能添加 7 个。请先移除一个。", "You can add up to 7 channels besides your own. Remove one first.", "自分のチャンネル以外に追加できるのは 7 つまでです。先に 1 つ削除してください。"],
+	twNoMatch: ["没有找到这个频道", "No matching channel", "一致するチャンネルがありません"],
+	emotes: ["表情", "Emotes", "エモート"],
+	ParseBttvEmotes: ["解析 BTTV 表情", "Parse BTTV emotes", "BTTV エモートを表示"],
+	ParseFfzEmotes: ["解析 FFZ 表情", "Parse FFZ emotes", "FFZ エモートを表示"],
+	ParseTwitchEmotes: ["解析 Twitch 表情", "Parse Twitch emotes", "Twitch エモートを表示"],
+	ParseCheermotes: ["解析 Cheermote", "Parse Cheermotes", "Cheermote を表示"],
+
+	// Bilibili
+	biliEnable: ["启用哔哩哔哩", "Enable Bilibili", "ビリビリを有効にする"],
+	modeOpen: ["开放平台", "Open platform", "オープンプラットフォーム"],
+	modeOpenHint: ["身份码，需自备应用", "Identity code, your own app", "身分コード、自分のアプリが必要"],
+	keepEmpty: ["留空则不修改", "Empty keeps current", "空欄なら変更なし"],
+	openTitle: ["开放平台", "Open platform", "オープンプラットフォーム"],
+	openHint: ["应用未上架，仅限自用：请填写你自己的应用信息。密钥只保存在本机，页面不会显示。", "The app isn't public, so use your own app's credentials. Keys stay on this PC and are never shown here.", "アプリは公開されていないため、自分のアプリ情報を入力してください。キーはこの PC にだけ保存され、ここには表示されません。"],
+	credCode: ["身份码", "Identity code", "身分コード"],
+	credKeys: ["应用密钥", "App keys", "アプリキー"],
+	credToken: ["签名服务 Token", "Sign service token", "署名サービストークン"],
+	codeSet: ["身份码已保存", "Identity code saved", "身分コード保存済み"],
+	codeSetSession: ["身份码仅本次运行有效（未记住）", "Identity code kept until the game closes (not remembered)", "身分コードはゲーム終了まで有効（記憶しない）"],
+	codeEdit: ["修改身份码", "Change code", "コードを変更"],
+	codeMissing: ["请先输入身份码", "Enter your identity code first", "先に身分コードを入力してください"],
+	appMissing: ["请先填写开放平台应用信息（App ID 和密钥），或开启签名服务", "Fill in the open platform app (App ID and keys) first, or turn on the sign service", "先にアプリ情報（App ID とキー）を入力するか、署名サービスをオンにしてください"],
+	bliveNote: ["点「开启玩法」会保存身份码并开始连接。", "开启玩法 saves the identity code and connects.", "「开启玩法」で身分コードを保存して接続します。"],
+	showInGame: ["在游戏内显示", "Show in game", "ゲーム内に表示"],
+	namePrefix: ["名字前缀", "Name prefixes", "名前の前に表示"],
+	giftsAndText: ["礼物和弹幕", "Gifts and text", "ギフトとテキスト"],
+	giftWindow: ["礼物合并窗口", "Gift combine window", "ギフトまとめ時間"],
+	ms: ["毫秒", "ms", "ミリ秒"],
+	blockTitle: ["屏蔽", "Blocking", "ブロック"],
+	blockHint: ["每行一个。", "One per line.", "1 行に 1 つ。"],
+	blockIds: ["UID / Open ID", "UID / Open ID", "UID / Open ID"],
+	blockNames: ["用户名（#数字 匹配名字中的数字）", "Names (#digits matches digits in a name)", "ユーザー名（#数字 で名前の数字に一致）"],
+	blockWords: ["关键词", "Keywords", "キーワード"],
+	signTitle: ["高级：远程签名服务", "Advanced: remote sign service", "詳細：リモート署名サービス"],
+	signHint: ["默认关闭。开启后开放平台请求由签名服务代签，不再使用上面的应用密钥。", "Off by default. When on, a sign service signs open platform requests instead of the app keys above.", "既定ではオフ。オンにすると、上のアプリキーの代わりに署名サービスが署名します。"],
+	signUse: ["使用签名服务", "Use the sign service", "署名サービスを使う"],
+	signUrl: ["签名服务地址", "Sign service URL", "署名サービスの URL"],
+
+	ShowDanmaku: ["弹幕", "Danmaku", "弾幕"],
+	ShowMirrorDanmaku: ["连线对方直播间的弹幕", "Danmaku from the linked room", "連携相手のルームの弾幕"],
+	ShowSuperChat: ["醒目留言", "Super Chat", "スーパーチャット"],
+	ShowPaidGifts: ["付费礼物", "Paid gifts", "有料ギフト"],
+	ShowFreeGifts: ["免费礼物", "Free gifts", "無料ギフト"],
+	ShowGuardPurchase: ["上舰", "Guard purchases", "大航海（ガード）購入"],
+	ShowEnter: ["进入直播间", "Viewer enters", "視聴者の入室"],
+	ShowLike: ["点赞", "Likes", "いいね"],
+	ShowRoomEvents: ["开播/下播", "Live start/end", "配信開始・終了"],
+	NameShowAdmin: ["[房管]", "[Mod]", "[モデレーター]"],
+	NameShowGuard: ["舰长", "Guard level", "ガードランク"],
+	NameShowMedal: ["粉丝牌", "Fan medal", "ファンメダル"],
+	CombineGifts: ["合并连续礼物", "Combine gift streaks", "連続ギフトをまとめる"],
+	EchoUnsentMessages: ["无法发送时在本地显示", "Show unsent messages locally", "送信できなかったメッセージを手元に表示"],
+
+	statusDisabled: ["未启用。打开「启用哔哩哔哩」并保存后开始连接。", "Off. Turn on Enable Bilibili and save to connect.", "オフです。「ビリビリを有効にする」をオンにして保存すると接続します。"],
+	statusConnecting: ["正在连接…", "Connecting…", "接続しています…"],
+	statusRetrying: ["连接断开，正在重试…", "Connection lost, retrying…", "接続が切れました。再試行しています…"],
+	statusError: ["配置有问题", "Configuration problem", "設定に問題があります"],
+	statusRoom: ["已连接房间 {0}", "Connected to room {0}", "ルーム {0} に接続中"],
+
+	// Global
+	glLede: ["这些设置对所有平台生效。", "These apply to every platform.", "すべてのプラットフォームに適用されます。"],
+	webApp: ["设置页", "Settings page", "設定ページ"],
+	LaunchInternalApiOnStartup: ["游戏启动时开启内置 API", "Start the internal API with the game", "ゲーム起動時に内部 API を開始"],
+	apiHint: ["关闭后此设置页也无法打开", "When off, this page can't open either", "オフにするとこのページも開けません"],
+	LaunchWebPortalOnStartup: ["游戏启动时打开此设置页", "Open this page when the game starts", "ゲーム起動時にこのページを開く"],
+	portalHint: ["需要先开启内置 API", "Needs the internal API", "内部 API が必要です"],
+	chat: ["聊天", "Chat", "チャット"],
+	ParseEmojis: ["解析 Emoji", "Parse emoji", "絵文字を表示"],
+
+	// Footer
+	heya: ["你好呀", "Heya there", "こんにちは"],
+	erisNote: [
+		"CatCore 是一个为模组和其他应用提供共享直播平台连接的库。维持认证服务的运行需要费用，如果你喜欢这个项目，欢迎通过右边的 Patreon 链接支持 ^^",
+		"CatCore is a library which provides a shared connection to mods and other applications for Twitch (and other future streaming platforms). However, it has a cost to keep the authentication service up-and-running. If you like what I'm doing, please consider supporting this project using my Patreon link ^^",
+		"CatCore は、MOD やほかのアプリに配信プラットフォームへの共有接続を提供するライブラリです。認証サービスの運用には費用がかかります。気に入ってもらえたら、Patreon で応援していただけるとうれしいです ^^"
+	],
+	links: ["链接", "Links", "リンク"],
+	patreon: ["在 Patreon 上支持", "Support on Patreon", "Patreon で支援"],
+	github: ["在 GitHub 上查看项目", "View project on GitHub", "GitHub でプロジェクトを見る"],
+	bye: ["祝直播愉快 ^^", "Have fun and enjoy streaming ^^", "配信を楽しんでね ^^"]
+};
+
+// ---------- Extensions ----------
+// The host may inject extra sections in place of the BILIBILI_EXTENSION comment above this script.
+// They register objects with optional text, toggles and hook functions in window.CatCoreBilibiliExtensions.
+const BILIBILI_EXTENSIONS = window.CatCoreBilibiliExtensions || [];
+BILIBILI_EXTENSIONS.forEach(extension => Object.assign(TEXT, extension.text || {}));
+
+function BilibiliHook(name, ...args) {
+	let result;
+	for (const extension of BILIBILI_EXTENSIONS) {
+		if (typeof extension[name] === "function") {
+			result = extension[name](...args) ?? result;
+		}
+	}
+
+	return result;
+}
+
+const LANGS = ["zh", "en", "ja"];
+const HTML_LANG = {zh: "zh-CN", en: "en", ja: "ja"};
+let lang = PickLanguage();
+
+function PickLanguage() {
+	const saved = localStorage.getItem("catcore.lang");
+	if (LANGS.includes(saved)) {
+		return saved;
+	}
+
+	const browser = (navigator.language || "en").toLowerCase();
+	return browser.startsWith("zh") ? "zh" : browser.startsWith("ja") ? "ja" : "en";
+}
+
+function T(key, ...args) {
+	const entry = TEXT[key];
+	let text = entry ? entry[LANGS.indexOf(lang)] : key;
+	args.forEach((value, index) => text = text.replace(`{${index}}`, value));
+	return text;
+}
+
+function ApplyLanguage() {
+	document.documentElement.lang = HTML_LANG[lang];
+	document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = T(e.dataset.i18n));
+	document.querySelectorAll("[data-i18n-html]").forEach(e => e.innerHTML = T(e.dataset.i18nHtml));
+	document.querySelectorAll("[data-i18n-ph]").forEach(e => e.placeholder = T(e.dataset.i18nPh));
+	document.querySelectorAll("[data-i18n-label]").forEach(e => e.setAttribute("aria-label", T(e.dataset.i18nLabel)));
+	document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+	RenderBilibiliToggles(true);
+	RenderTwitch();
+	RenderTags();
+	if (bilibiliState) {
+		ApplyBilibiliStatus(bilibiliState);
+	}
+}
+
+// ---------- Helpers ----------
+const $ = id => document.getElementById(id);
+
+function debounce(func, timeout) {
+	let timer;
+	return (...args) => {
+		clearTimeout(timer);
+		timer = setTimeout(() => func(...args), timeout);
+	};
+}
+
+function Toast(message, bad) {
+	const element = document.createElement("div");
+	element.className = "toast" + (bad ? " bad" : "");
+	element.textContent = message;
+	$("toasts").append(element);
+	setTimeout(() => element.remove(), bad ? 7000 : 3500);
+}
+
+function El(tag, props, ...children) {
+	const element = document.createElement(tag);
+	Object.assign(element, props || {});
+	element.append(...children.filter(c => c !== null && c !== undefined));
+	return element;
+}
+
+function Avatar(url, name) {
+	const element = El("span", {className: "avatar"});
+	element.setAttribute("aria-hidden", "true");
+	if (url) {
+		element.append(El("img", {src: url, alt: ""}));
+	} else {
+		element.textContent = (name || "?").trim().charAt(0).toUpperCase() || "?";
+	}
+
+	return element;
+}
+
+async function GetJson(url) {
+	const response = await fetch(url, {cache: "no-store"});
+	if (!response.ok) {
+		throw new Error("HTTP " + response.status);
+	}
+
+	return response.json();
+}
+
+async function PostJson(url, body) {
+	const response = await fetch(url, {method: "POST", body: body === undefined ? undefined : JSON.stringify(body)});
+	if (!response.ok) {
+		throw new Error("HTTP " + response.status);
+	}
+}
+
+function SetOnline(online) {
+	$("offline").hidden = online;
+	gameOnline = online;
+	RenderTags();
+}
+
+// ---------- Tags ----------
+const PLATFORMS = ["twitch", "bilibili", "global"];
+let selected = null;
+let gameOnline = true;
+const dirtyPlatforms = new Set();
+
+function Select(platform, animate) {
+	if (!PLATFORMS.includes(platform)) {
+		return;
+	}
+
+	selected = platform;
+	for (const p of PLATFORMS) {
+		const isSelected = p === platform;
+		$("tag-" + p).setAttribute("aria-selected", String(isSelected));
+		$("tag-" + p).tabIndex = isSelected ? 0 : -1;
+		$("sheet-" + p).hidden = !isSelected;
+	}
+
+	localStorage.setItem("catcore.tab", platform);
+	if (location.hash !== "#" + platform) {
+		history.replaceState(null, "", "#" + platform);
+	}
+
+	const rail = document.querySelector(".rail");
+	if (animate) {
+		rail.classList.remove("swing");
+		const sheet = $("sheet-" + platform);
+		sheet.classList.remove("unfold");
+		void rail.offsetWidth;
+		rail.classList.add("swing");
+		sheet.classList.add("unfold");
+	}
+
+	// Narrow windows scroll the rail sideways; keep the chosen tag in view
+	if (rail.scrollWidth > rail.clientWidth) {
+		const tag = $("tag-" + platform);
+		rail.scrollTo({left: tag.offsetLeft - (rail.clientWidth - tag.offsetWidth) / 2, behavior: animate ? "smooth" : "auto"});
+	}
+}
+
+function SetStamp(platform, state, text) {
+	const stamp = $(`tag-${platform}-stamp`);
+	if (stamp.dataset.state === state && stamp.textContent === text) {
+		return;
+	}
+
+	const wasSet = stamp.dataset.ready === "1";
+	stamp.dataset.state = state;
+	stamp.dataset.ready = "1";
+	stamp.textContent = text;
+	if (wasSet) {
+		stamp.classList.remove("pressed");
+		void stamp.offsetWidth;
+		stamp.classList.add("pressed");
+	}
+}
+
+function RenderTags() {
+	// Twitch
+	if (twitchState) {
+		const own = (twitchState.ChannelData || []).find(c => c.IsSelf);
+		if (twitchState.LoggedIn) {
+			SetStamp("twitch", "ok", T("stLoggedIn"));
+			$("tag-twitch-line").textContent = T("twLine", own ? own.LoginName : "", (twitchState.ChannelData || []).length);
+		} else {
+			SetStamp("twitch", "off", T("stLoggedOut"));
+			$("tag-twitch-line").textContent = T("twLineOut");
+		}
+	}
+
+	// Bilibili
+	if (bilibiliState) {
+		const status = bilibiliState.Status;
+		const map = {
+			Disabled: ["off", "stOff"], Connecting: ["busy", "stConnecting"], Connected: ["ok", "stOk"],
+			Retrying: ["busy", "stRetrying"], ConfigurationError: ["bad", "stError"]
 		};
+		const [state, key] = map[status] || ["off", "stOff"];
+		SetStamp("bilibili", state, map[status] ? T(key) : status);
+
+		const line = $("tag-bilibili-line");
+		line.textContent = "";
+		const roomId = bilibiliState.ConnectedRoomId || BilibiliHook("configuredRoom", bilibiliConfig) || "";
+		if (status === "Disabled" && !(bilibiliConfig && bilibiliConfig.Enabled)) {
+			line.textContent = T("biLineOff");
+		} else {
+			const mode = BilibiliHook("connectionLabel", bilibiliConfig) || T("modeOpen");
+			if (roomId) {
+				line.append(T("biLineRoom", "").trim() + " ", El("span", {className: "num", textContent: String(roomId)}), " · " + mode);
+			} else {
+				line.textContent = mode;
+			}
+		}
 	}
 
-	const requestTwitchChannelSuggestions = debounce(async () => {
-		const currentInput = additionalTwitchChannelsAutocompleteInstance.el.value;
-		if (currentInput.length < 3) {
-			additionalTwitchChannelsAutocompleteInstance.updateData({});
-			return;
-		}
+	// Global: whether the game answers
+	SetStamp("global", gameOnline ? "ok" : "bad", T(gameOnline ? "stOnline" : "stOffline"));
+	$("tag-global-line").textContent = T("glLine");
 
-		if (twitchChannelData.length >= 8) {
-			M.toast({html: "You can add up to 7 channels, other than your own.</br>Please remove an existing one if you want to add a new one.", displayLength: 6000})
-			additionalTwitchChannelsAutocompleteInstance.updateData({});
-			return;
-		}
-
-		const loadingSpinner = document.getElementById("additionalchannel-loading-spinner");
-		try {
-			loadingSpinner.style.visibility = "visible"
-
-			const existingChannelIds = twitchChannelData.map(ch => ch.ChannelId);
-			const response = await fetch(`/api/twitch/channels?query=${currentInput}`);
-			additionalTwitchChannelsSuggestionsData = (await response.json()).filter(ch => !existingChannelIds.includes(ch.ChannelId)
-				&& (ch.LoginName.startsWith(currentInput.toLowerCase()) || ch.DisplayName.startsWith(currentInput)));
-
-			additionalTwitchChannelsAutocompleteInstance.updateData(additionalTwitchChannelsSuggestionsData.reduce((a, x) => ({...a, [`${x.DisplayName} (${x.LoginName})`]: x.ThumbnailUrl}), {}));
-			additionalTwitchChannelsAutocompleteInstance.open();
-		} catch (ex) {
-			console.error(ex);
-		} finally {
-			loadingSpinner.style.visibility = "hidden"
-		}
-	}, 650);
-
-	function GenerateAdditionalTwitchChannel(channel) {
-		return `<li id="TwitchChannel-${channel.ChannelId}" class="collection-item avatar">
-						<img src="${channel.ThumbnailUrl}" alt="${channel.DisplayName}'s profile picture" class="circle z-depth-1">
-						<span class="title">${channel.DisplayName}</span>
-						<p>${channel.LoginName}</p>
-						<a class="secondary-content valign-wrapper" style="cursor: pointer">
-							<i onclick="YeetTwitchChannel(event, '${channel.ChannelId}')" class="material-icons">delete</i>
-						</a>
-					</li>`;
+	for (const p of PLATFORMS) {
+		$("tag-" + p).querySelector(".edited").hidden = !dirtyPlatforms.has(p);
 	}
+}
 
-	function YeetTwitchChannel(event, channelId) {
-		event.preventDefault();
+function MarkDirty(platform) {
+	dirtyPlatforms.add(platform);
+	$("dirty").hidden = false;
+	RenderTags();
+}
 
-		// Removes from internal channelData array
-		if (twitchChannelData !== null) {
-			const elementIndex = twitchChannelData.findIndex(x => x.ChannelId === channelId);
-			if (elementIndex > -1) {
-				twitchChannelData.splice(elementIndex, 1);
+function ClearDirty() {
+	dirtyPlatforms.clear();
+	$("dirty").hidden = true;
+	RenderTags();
+}
+
+// ---------- Twitch ----------
+const MAX_TWITCH_CHANNELS = 8; // own channel + 7 others
+let twitchState = null;
+let twitchChannelData = [];
+let suggestions = [];
+let activeSuggestion = -1;
+
+async function LoadTwitchState() {
+	try {
+		twitchState = await GetJson("/api/twitch/state");
+		twitchChannelData = twitchState.ChannelData || [];
+		for (const key of ["ParseBttvEmotes", "ParseFfzEmotes", "ParseTwitchEmotes", "ParseCheermotes"]) {
+			if (key in twitchState) {
+				$(key).checked = !!twitchState[key];
 			}
 		}
 
-		// Removes from DOM
-		document.getElementById(`TwitchChannel-${channelId}`).remove();
+		RenderTwitch();
+	} catch (ex) {
+		console.error(ex);
+		throw new Error("Twitch");
+	} finally {
+		$("sheet-twitch").classList.remove("loading");
+	}
+}
+
+function RenderTwitch() {
+	if (!twitchState) {
+		return;
 	}
 
-	function OnInternalApiStateChanged() {
-		if (launchInternalApiOnStartupSwitch.checked) {
-			launchWebPortalOnStartupSwitch.removeAttribute("disabled")
-		} else {
-			launchWebPortalOnStartupSwitch.checked = false;
-			launchWebPortalOnStartupSwitch.setAttribute("disabled", "disabled");
+	const loggedIn = twitchState.LoggedIn === true;
+	$("twitch-loggedout").hidden = loggedIn;
+	$("twitch-loggedin").hidden = !loggedIn;
+	$("twitch-logout-group").hidden = !loggedIn;
+	$("twitch-channels-notloggedin").hidden = loggedIn;
+	$("twitch-channels-container").hidden = !loggedIn;
+	$("twitch-count").hidden = !loggedIn;
+
+	const own = twitchChannelData.find(c => c.IsSelf);
+	const ownElement = $("twitch-own");
+	const previousSelf = $("SelfEnabled");
+	const selfEnabled = previousSelf ? previousSelf.checked : twitchState.OwnChannelEnabled === true;
+	ownElement.textContent = "";
+	if (own) {
+		const toggle = El("input", {className: "switch", type: "checkbox", id: "SelfEnabled", checked: selfEnabled});
+		toggle.setAttribute("role", "switch");
+		toggle.setAttribute("aria-label", T("twReceive") + " " + own.DisplayName);
+		ownElement.append(
+			Avatar(own.ThumbnailUrl, own.DisplayName),
+			El("div", {className: "who"}, El("b", {textContent: `${own.DisplayName} (${T("twYou")})`}), El("small", {textContent: own.LoginName})),
+			El("label", {className: "switch-row"}, El("span", {textContent: T("twReceive")}), toggle));
+	}
+
+	const list = $("twitch-channels");
+	list.textContent = "";
+	for (const channel of twitchChannelData.filter(c => !c.IsSelf)) {
+		const remove = El("button", {className: "icon-btn", type: "button", title: T("twRemove", channel.DisplayName)});
+		remove.setAttribute("aria-label", T("twRemove", channel.DisplayName));
+		remove.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>';
+		remove.addEventListener("click", () => RemoveTwitchChannel(channel.ChannelId));
+		list.append(El("li", {id: "TwitchChannel-" + channel.ChannelId},
+			Avatar(channel.ThumbnailUrl, channel.DisplayName),
+			El("div", {className: "who"}, El("b", {textContent: channel.DisplayName}), El("small", {textContent: channel.LoginName})),
+			remove));
+	}
+
+	$("twitch-count").textContent = `${twitchChannelData.filter(c => !c.IsSelf).length} / ${MAX_TWITCH_CHANNELS - 1}`;
+}
+
+function RemoveTwitchChannel(channelId) {
+	const index = twitchChannelData.findIndex(x => x.ChannelId === channelId);
+	if (index > -1) {
+		twitchChannelData.splice(index, 1);
+	}
+
+	MarkDirty("twitch");
+	RenderTwitch();
+	$("additionalchannel-input").focus();
+}
+
+function CloseSuggestions() {
+	$("additionalchannel-list").hidden = true;
+	$("additionalchannel-input").setAttribute("aria-expanded", "false");
+	$("additionalchannel-input").removeAttribute("aria-activedescendant");
+	activeSuggestion = -1;
+}
+
+function RenderSuggestions() {
+	const list = $("additionalchannel-list");
+	list.textContent = "";
+	if (suggestions.length === 0) {
+		CloseSuggestions();
+		return;
+	}
+
+	suggestions.forEach((channel, index) => {
+		const item = El("li", {id: "suggestion-" + index},
+			Avatar(channel.ThumbnailUrl, channel.DisplayName),
+			El("span", {}, El("span", {textContent: channel.DisplayName + " "}), El("small", {textContent: channel.LoginName})));
+		item.setAttribute("role", "option");
+		item.setAttribute("aria-selected", String(index === activeSuggestion));
+		item.addEventListener("mousedown", event => {
+			event.preventDefault();
+			AddTwitchChannel(channel);
+		});
+		list.append(item);
+	});
+	list.hidden = false;
+	$("additionalchannel-input").setAttribute("aria-expanded", "true");
+	if (activeSuggestion >= 0) {
+		$("additionalchannel-input").setAttribute("aria-activedescendant", "suggestion-" + activeSuggestion);
+	}
+}
+
+function AddTwitchChannel(channel) {
+	if (twitchChannelData.length >= MAX_TWITCH_CHANNELS) {
+		Toast(T("twLimit"), true);
+		return;
+	}
+
+	twitchChannelData.push(channel);
+	$("additionalchannel-input").value = "";
+	suggestions = [];
+	CloseSuggestions();
+	MarkDirty("twitch");
+	RenderTwitch();
+}
+
+const RequestTwitchChannelSuggestions = debounce(async () => {
+	const input = $("additionalchannel-input");
+	const query = input.value.trim();
+	if (query.length < 3) {
+		suggestions = [];
+		CloseSuggestions();
+		return;
+	}
+
+	if (twitchChannelData.length >= MAX_TWITCH_CHANNELS) {
+		Toast(T("twLimit"), true);
+		suggestions = [];
+		CloseSuggestions();
+		return;
+	}
+
+	const spinner = $("additionalchannel-loading-spinner");
+	spinner.hidden = false;
+	try {
+		const existing = twitchChannelData.map(ch => ch.ChannelId);
+		const result = await GetJson("/api/twitch/channels?query=" + encodeURIComponent(query));
+		if (input.value.trim() !== query) {
+			return;
+		}
+
+		suggestions = result.filter(ch => !existing.includes(ch.ChannelId)
+			&& (ch.LoginName.startsWith(query.toLowerCase()) || ch.DisplayName.startsWith(query)));
+		activeSuggestion = suggestions.length > 0 ? 0 : -1;
+		RenderSuggestions();
+	} catch (ex) {
+		console.error(ex);
+	} finally {
+		spinner.hidden = true;
+	}
+}, 650);
+
+function OnSuggestionKey(event) {
+	const open = !$("additionalchannel-list").hidden;
+	if (event.key === "ArrowDown" && open) {
+		event.preventDefault();
+		activeSuggestion = (activeSuggestion + 1) % suggestions.length;
+		RenderSuggestions();
+	} else if (event.key === "ArrowUp" && open) {
+		event.preventDefault();
+		activeSuggestion = (activeSuggestion - 1 + suggestions.length) % suggestions.length;
+		RenderSuggestions();
+	} else if (event.key === "Enter" && open && activeSuggestion >= 0) {
+		event.preventDefault();
+		AddTwitchChannel(suggestions[activeSuggestion]);
+	} else if (event.key === "Escape" && open) {
+		CloseSuggestions();
+	}
+}
+
+async function SaveTwitchState() {
+	if (!twitchState) {
+		return;
+	}
+
+	const self = $("SelfEnabled");
+	await PostJson("/api/twitch/state", {
+		SelfEnabled: self ? self.checked : undefined,
+		AdditionalChannelsData: twitchChannelData.filter(x => !x.IsSelf).reduce((a, x) => ({...a, [x.ChannelId]: x.LoginName}), {}),
+		ParseBttvEmotes: $("ParseBttvEmotes").checked,
+		ParseFfzEmotes: $("ParseFfzEmotes").checked,
+		ParseTwitchEmotes: $("ParseTwitchEmotes").checked,
+		ParseCheermotes: $("ParseCheermotes").checked
+	});
+}
+
+// ---------- Global ----------
+let globalLoaded = false;
+
+async function LoadGlobalState() {
+	try {
+		const body = await GetJson("/api/global/state");
+		for (const key of ["LaunchInternalApiOnStartup", "LaunchWebPortalOnStartup", "ParseEmojis"]) {
+			if (key in body) {
+				$(key).checked = !!body[key];
+			}
+		}
+
+		OnInternalApiStateChanged();
+		globalLoaded = true;
+	} catch (ex) {
+		console.error(ex);
+		throw new Error(T("global"));
+	} finally {
+		$("sheet-global").classList.remove("loading");
+	}
+}
+
+function OnInternalApiStateChanged() {
+	const enabled = $("LaunchInternalApiOnStartup").checked;
+	const portal = $("LaunchWebPortalOnStartup");
+	if (!enabled) {
+		portal.checked = false;
+	}
+
+	portal.disabled = !enabled;
+	$("portal-row").classList.toggle("disabled", !enabled);
+}
+
+async function SaveGlobalState() {
+	if (!globalLoaded) {
+		return;
+	}
+
+	await PostJson("/api/global/state", {
+		LaunchInternalApiOnStartup: $("LaunchInternalApiOnStartup").checked,
+		LaunchWebPortalOnStartup: $("LaunchWebPortalOnStartup").checked,
+		ParseEmojis: $("ParseEmojis").checked
+	});
+}
+
+// ---------- Bilibili ----------
+const BILIBILI_TOGGLES = {
+	"bili-toggles-messages": ["ShowDanmaku", "ShowMirrorDanmaku", "ShowSuperChat", "ShowPaidGifts", "ShowFreeGifts", "ShowGuardPurchase", "ShowEnter", "ShowLike",
+		"ShowRoomEvents"],
+	"bili-toggles-names": ["NameShowAdmin", "NameShowGuard", "NameShowMedal"],
+	"bili-toggles-other": ["CombineGifts", "EchoUnsentMessages"]
+};
+BILIBILI_EXTENSIONS.forEach(extension => Object.entries(extension.toggles || {}).forEach(([group, keys]) => BILIBILI_TOGGLES[group].push(...keys)));
+const ALL_BILIBILI_TOGGLES = Object.values(BILIBILI_TOGGLES).flat();
+let bilibiliConfig = null;
+let bilibiliState = null;
+let bliveOpen = true;
+
+function RenderBilibiliToggles(keepValues) {
+	for (const [containerId, keys] of Object.entries(BILIBILI_TOGGLES)) {
+		const container = $(containerId);
+		const values = {};
+		if (keepValues) {
+			keys.forEach(k => values[k] = $("bili-" + k) ? $("bili-" + k).checked : false);
+		}
+
+		container.textContent = "";
+		for (const key of keys) {
+			const input = El("input", {className: "switch", type: "checkbox", id: "bili-" + key, checked: !!values[key]});
+			input.setAttribute("role", "switch");
+			container.append(El("label", {className: "switch-row"}, El("span", {textContent: T(key)}), input));
 		}
 	}
+}
 
-	// Loading state
-	async function OnLoad() {
-		await Promise.all([LoadTwitchState(), LoadGlobalState()]);
+function ApplyBilibiliStatus(body) {
+	bilibiliState = body;
+	const detail = $("bilibili-status-detail");
+	detail.textContent = "";
+	const extra = body.StatusDetail ? body.StatusDetail : "";
+	switch (body.Status) {
+		case "Connected": {
+			const room = El("strong", {textContent: T("statusRoom", body.ConnectedRoomId || "") + (body.AnchorName ? (lang === "en" ? ` (${body.AnchorName})` : `（${body.AnchorName}）`) : "")});
+			detail.append(room, extra ? " · " + extra : "");
+			break;
+		}
+		case "Connecting":
+			detail.textContent = T("statusConnecting") + (extra ? " " + extra : "");
+			break;
+		case "Retrying":
+			detail.textContent = T("statusRetrying") + (extra ? " " + extra : "");
+			break;
+		case "ConfigurationError":
+			detail.append(El("strong", {textContent: T("statusError")}), extra ? (lang === "en" ? ": " : "：") + extra : "");
+			break;
+		default:
+			detail.textContent = extra || T("statusDisabled");
+	}
 
-		let twitchChannelsAutocomplete = document.getElementById("additionalchannel-input");
-		additionalTwitchChannelsAutocompleteInstance = M.Autocomplete.init(twitchChannelsAutocomplete, {
-			data: {},
-			minLength: 3,
-			onAutocomplete: (autocompleteCellLabelText) => {
-				const loginName = autocompleteCellLabelText.slice(autocompleteCellLabelText.indexOf(' (') + 2, -1); // Extract login name from label... I know... it's a hacky work-around...
-				const channelToAdd = additionalTwitchChannelsSuggestionsData.find(ch => ch.LoginName === loginName);
-				twitchChannelData.push(channelToAdd);
-				document.getElementById("twitch-channels").innerHTML += GenerateAdditionalTwitchChannel(channelToAdd);
+	BilibiliHook("status", body);
 
-				additionalTwitchChannelsAutocompleteInstance.el.value = "";
-				document.getElementById("additionalchannel-input-label").classList.remove("active");
+	const credentials = $("bili-credentials-state");
+	credentials.textContent = "";
+	for (const [key, isSet] of [["credKeys", body.HasOpenPlatformAccessKey], ["credCode", body.HasIdentityCode], ["credToken", body.HasSignServiceToken]]) {
+		credentials.append(El("span", {className: isSet ? "set" : "", textContent: T(key)}));
+	}
+
+	$("bili-code-summary-text").textContent = body.HasIdentityCode ? T(body.RememberIdentityCode === false ? "codeSetSession" : "codeSet") : "";
+	RenderIdentityCodeBox();
+	RenderTags();
+}
+
+function RenderIdentityCodeBox() {
+	const hasCode = bilibiliState && bilibiliState.HasIdentityCode;
+	$("bili-blive").hidden = !bliveOpen && !!hasCode;
+	$("bili-blive-note").hidden = $("bili-blive").hidden;
+	$("bili-code-summary").hidden = bliveOpen || !hasCode;
+}
+
+async function LoadBilibiliState() {
+	RenderBilibiliToggles(false);
+	try {
+		const body = await GetJson("/api/bilibili/state");
+		bilibiliConfig = body.Config;
+
+		$("bili-Enabled").checked = !!bilibiliConfig.Enabled;
+		$("bili-GiftCombineWindowMs").value = bilibiliConfig.GiftCombineWindowMs;
+		$("bili-UseSignService").checked = !!bilibiliConfig.UseSignService;
+		$("bili-SignServiceUrl").value = bilibiliConfig.SignServiceUrl || "";
+		$("bili-OpenPlatformAppId").value = body.OpenPlatformAppId || "";
+		$("bilibili_identity_code_save").checked = body.RememberIdentityCode !== false;
+		for (const key of ["BlockedUserIds", "BlockedUserNames", "BlockedKeywords"]) {
+			$("bili-" + key).value = (bilibiliConfig[key] || []).join("\n");
+		}
+
+		for (const key of ALL_BILIBILI_TOGGLES) {
+			$("bili-" + key).checked = !!bilibiliConfig[key];
+		}
+
+		bliveOpen = !body.HasIdentityCode;
+		BilibiliHook("load", body, bilibiliConfig);
+		ApplyBilibiliStatus(body);
+	} catch (ex) {
+		console.error(ex);
+		throw new Error(T("bilibili"));
+	} finally {
+		$("sheet-bilibili").classList.remove("loading");
+	}
+}
+
+async function RefreshBilibiliStatus() {
+	try {
+		ApplyBilibiliStatus(await GetJson("/api/bilibili/state"));
+		if (!gameOnline) {
+			SetOnline(true);
+		}
+	} catch (ex) {
+		SetOnline(false);
+	}
+}
+
+function ReadLines(id) {
+	return $(id).value.split("\n").map(x => x.trim()).filter(x => x.length > 0);
+}
+
+function ReadSecret(id) {
+	// Empty secret inputs mean "unchanged"
+	const value = $(id).value.trim();
+	return value.length > 0 ? value : null;
+}
+
+function ReadInt(id, fallback, min, max) {
+	const value = parseInt($(id).value, 10);
+	return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+}
+
+async function SaveBilibiliState() {
+	if (bilibiliConfig === null) {
+		return;
+	}
+
+	const config = Object.assign({}, bilibiliConfig);
+	config.Enabled = $("bili-Enabled").checked;
+	config.GiftCombineWindowMs = ReadInt("bili-GiftCombineWindowMs", 3000, 500, 30000);
+	config.UseSignService = $("bili-UseSignService").checked;
+	config.SignServiceUrl = $("bili-SignServiceUrl").value.trim();
+	config.BlockedUserIds = ReadLines("bili-BlockedUserIds");
+	config.BlockedUserNames = ReadLines("bili-BlockedUserNames");
+	config.BlockedKeywords = ReadLines("bili-BlockedKeywords");
+	for (const key of ALL_BILIBILI_TOGGLES) {
+		config[key] = $("bili-" + key).checked;
+	}
+
+	const request = {
+		Config: config,
+		OpenPlatformAppId: $("bili-OpenPlatformAppId").value.trim(),
+		OpenPlatformAccessKeyId: ReadSecret("bili-OpenPlatformAccessKeyId"),
+		OpenPlatformAccessKeySecret: ReadSecret("bili-OpenPlatformAccessKeySecret"),
+		IdentityCode: ReadSecret("bili-IdentityCode"),
+		SignServiceToken: ReadSecret("bili-SignServiceToken"),
+		RememberIdentityCode: $("bilibili_identity_code_save").checked
+	};
+	BilibiliHook("save", config, request);
+	await PostJson("/api/bilibili/state", request);
+
+	BilibiliHook("saved");
+	for (const id of ["bili-OpenPlatformAccessKeyId", "bili-OpenPlatformAccessKeySecret", "bili-IdentityCode", "bili-SignServiceToken"]) {
+		$(id).value = "";
+	}
+
+	bilibiliConfig = config;
+	setTimeout(RefreshBilibiliStatus, 1500);
+}
+
+async function StartOpenPlatform() {
+	const state = bilibiliState || {};
+	const hasCode = $("bili-IdentityCode").value.trim().length > 0 || state.HasIdentityCode;
+	if (!hasCode) {
+		Toast(T("codeMissing"), true);
+		$("bili-IdentityCode").focus();
+		return;
+	}
+
+	const hasApp = ($("bili-OpenPlatformAppId").value.trim() && (state.HasOpenPlatformAccessKey
+		|| ($("bili-OpenPlatformAccessKeyId").value.trim() && $("bili-OpenPlatformAccessKeySecret").value.trim())))
+		|| $("bili-UseSignService").checked;
+	if (!hasApp) {
+		Toast(T("appMissing"), true);
+		$("bili-OpenPlatformAppId").focus();
+		return;
+	}
+
+	BilibiliHook("beforeStart");
+	$("bili-Enabled").checked = true;
+	MarkDirty("bilibili");
+	if (await SaveSettings()) {
+		bliveOpen = false;
+		RenderIdentityCodeBox();
+	}
+}
+
+// ---------- Save ----------
+let saving = false;
+
+async function SaveSettings() {
+	if (saving) {
+		return false;
+	}
+
+	saving = true;
+	const button = $("SaveButton");
+	button.disabled = true;
+	button.querySelector("span").textContent = T("saving");
+
+	const jobs = [["Twitch", SaveTwitchState], [T("global"), SaveGlobalState], [T("bilibili"), SaveBilibiliState]];
+	const results = await Promise.allSettled(jobs.map(([, job]) => job()));
+	const failed = jobs.filter((_, i) => results[i].status === "rejected").map(([name]) => name);
+	results.filter(r => r.status === "rejected").forEach(r => console.error(r.reason));
+
+	saving = false;
+	button.disabled = false;
+	button.querySelector("span").textContent = T("save");
+
+	if (failed.length > 0) {
+		Toast(T("saveFailed", failed.join(lang === "en" ? ", " : "、")), true);
+		return false;
+	}
+
+	ClearDirty();
+	Toast(T("saved"));
+	return true;
+}
+
+// ---------- Wiring ----------
+function Wire() {
+	document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+		lang = b.dataset.lang;
+		localStorage.setItem("catcore.lang", lang);
+		ApplyLanguage();
+	}));
+
+	const tags = PLATFORMS.map(p => $("tag-" + p));
+	tags.forEach((tag, index) => {
+		tag.addEventListener("click", () => Select(tag.dataset.platform, selected !== tag.dataset.platform));
+		tag.addEventListener("keydown", event => {
+			const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+			if (step !== 0) {
+				event.preventDefault();
+				const next = tags[(index + step + tags.length) % tags.length];
+				next.focus();
+				Select(next.dataset.platform, true);
 			}
 		});
+	});
 
-		additionalTwitchChannelsAutocompleteInstance.el.addEventListener('keyup', requestTwitchChannelSuggestions);
-	}
+	window.addEventListener("hashchange", () => Select(location.hash.slice(1), true));
 
-	async function LoadTwitchState() {
-		const twitchLoadingSpinner = document.getElementById("twitch-loading-spinner");
-		twitchLoadingSpinner.style.visibility = "visible"
-
-		function GenerateOwnTwitchChannel(channel, isEnabled) {
-			return `<li class="collection-item avatar">
-						<img src="${channel.ThumbnailUrl}" alt="${channel.DisplayName}'s profile picture" class="circle z-depth-1">
-						<span class="title">${channel.DisplayName} (you)</span>
-						<p>${channel.LoginName}</p>
-						<a class="secondary-content valign-wrapper">
-							<div class="switch">
-								<label>
-								Active
-								<input id="SelfEnabled" type="checkbox" ${isEnabled ? "checked" : ""}>
-								<span class="lever" style="margin-right: 0"></span>
-								</label>
-							</div>
-						</a>
-					</li>`;
-		}
-
-		try {
-			const response = await fetch("/api/twitch/state");
-			const body = await response.json();
-
-			if (body["LoggedIn"] === true) {
-				document.getElementById("twitch-login-button").classList.add("hide");
-				document.getElementById("twitch-logout-button").classList.remove("hide");
-
-				document.getElementById("twitch-channels-container-notloggedin").classList.add("hide")
-				document.getElementById("twitch-channels-container").classList.remove("hide")
-			} else {
-				document.getElementById("twitch-login-button").classList.remove("hide");
-				document.getElementById("twitch-logout-button").classList.add("hide");
-
-				document.getElementById("twitch-channels-container-notloggedin").classList.remove("hide")
-				document.getElementById("twitch-channels-container").classList.add("hide")
+	for (const p of PLATFORMS) {
+		const sheet = $("sheet-" + p);
+		sheet.addEventListener("input", event => {
+			if (event.target.id !== "additionalchannel-input") {
+				MarkDirty(p);
 			}
-
-			let twitchChannelsHtml = "";
-			twitchChannelData = body["ChannelData"];
-			for (const channel of twitchChannelData) {
-				if (channel["IsSelf"] === true) {
-					twitchChannelsHtml += GenerateOwnTwitchChannel(channel, body["OwnChannelEnabled"]);
-				} else {
-					twitchChannelsHtml += GenerateAdditionalTwitchChannel(channel);
-				}
+		});
+		sheet.addEventListener("change", event => {
+			if (event.target.id !== "additionalchannel-input") {
+				MarkDirty(p);
 			}
-
-			document.getElementById("twitch-channels").innerHTML = twitchChannelsHtml;
-
-			HandleStateResponse(body);
-		} catch (ex) {
-			M.toast({html: "Something went wrong while trying to load the Twitch settings."});
-			console.error(ex);
-		} finally {
-			twitchLoadingSpinner.style.visibility = "collapse"
-		}
+		});
 	}
 
-	async function LoadGlobalState() {
-		const globalLoadingSpinner = document.getElementById("global-loading-spinner");
-		globalLoadingSpinner.style.visibility = "visible"
+	$("SaveButton").addEventListener("click", () => SaveSettings());
+	$("LaunchInternalApiOnStartup").addEventListener("change", OnInternalApiStateChanged);
 
-		try {
-			const response = await fetch("/api/global/state");
-			const body = await response.json();
+	const channelInput = $("additionalchannel-input");
+	channelInput.addEventListener("input", RequestTwitchChannelSuggestions);
+	channelInput.addEventListener("keydown", OnSuggestionKey);
+	channelInput.addEventListener("blur", () => setTimeout(CloseSuggestions, 120));
 
-			HandleStateResponse(body);
+	BilibiliHook("wire");
 
-			// Ensure that LaunchWebPortalOnStartup appears as disabled when needed
-			OnInternalApiStateChanged();
-		} catch (ex) {
-			M.toast({html: "Something went wrong while trying to load the global settings."});
-			console.error(ex);
-		} finally {
-			globalLoadingSpinner.style.visibility = "collapse"
-		}
-	}
-
-	function HandleStateResponse(state) {
-		const keys = Object.keys(state);
-		for (const key of keys) {
-			const element = document.getElementById(key);
-
-			if (element === null) {
-				continue;
+	const activate = (element, handler) => {
+		element.addEventListener("click", handler);
+		element.addEventListener("keydown", event => {
+			if (event.key === "Enter" || event.key === " ") {
+				event.preventDefault();
+				handler();
 			}
-
-			if (element.tagName.toLowerCase() === "input") {
-				switch (element.type) {
-					case "checkbox":
-						element.checked = state[key];
-						break;
-					case "text":
-						element.value = state[key];
-						break;
-				}
-			}
+		});
+	};
+	activate($("BLive_submit"), StartOpenPlatform);
+	activate($("BLive_code_clear"), () => {
+		$("bili-IdentityCode").value = "";
+		$("bili-IdentityCode").focus();
+	});
+	activate($("BLive_close"), () => {
+		$("bili-IdentityCode").value = "";
+		bliveOpen = false;
+		RenderIdentityCodeBox();
+	});
+	$("bili-code-edit").addEventListener("click", () => {
+		bliveOpen = true;
+		RenderIdentityCodeBox();
+		$("bili-IdentityCode").focus();
+	});
+	$("bili-IdentityCode").addEventListener("keydown", event => {
+		if (event.key === "Enter") {
+			event.preventDefault();
+			StartOpenPlatform();
 		}
+	});
+
+	window.addEventListener("beforeunload", event => {
+		if (dirtyPlatforms.size > 0) {
+			event.preventDefault();
+			event.returnValue = "";
+		}
+	});
+}
+
+async function OnLoad() {
+	Wire();
+	ApplyLanguage();
+
+	const fromHash = location.hash.slice(1);
+	const remembered = localStorage.getItem("catcore.tab");
+	Select(PLATFORMS.includes(fromHash) ? fromHash : PLATFORMS.includes(remembered) ? remembered : "bilibili", false);
+
+	const results = await Promise.allSettled([LoadTwitchState(), LoadGlobalState(), LoadBilibiliState()]);
+	const failed = results.filter(r => r.status === "rejected");
+	if (failed.length === results.length) {
+		SetOnline(false);
+	} else {
+		failed.forEach(r => Toast(T("loadFailed", r.reason.message), true));
+		RenderTags();
 	}
 
-	// Saving state
-	async function SaveSettings(event) {
-		event.preventDefault();
-
-		// Disable save button to prevent concurrent stuffs
-		saveButtonElement.enabled = false;
-		saveButtonElement.classList.add("disabled");
-
-		try {
-			await Promise.all([SaveTwitchState(), SaveGlobalState()]);
-		} catch (ex) {
-			console.error(ex);
-		} finally {
-			saveButtonElement.classList.remove("disabled")
-			saveButtonElement.enabled = true;
-		}
+	if (!PLATFORMS.includes(fromHash) && !PLATFORMS.includes(remembered) && bilibiliConfig && !bilibiliConfig.Enabled && twitchState && twitchState.LoggedIn) {
+		Select("twitch", false);
 	}
 
-	async function SaveTwitchState() {
-		try {
-			await fetch('/api/twitch/state', {
-				method: 'POST',
-				body: JSON.stringify({
-					SelfEnabled: LookupCurrentValue("SelfEnabled"),
-					AdditionalChannelsData: twitchChannelData
-						.filter(x => !x.IsSelf)
-						.reduce((a, x) => ({...a, [x.ChannelId]: x.LoginName}), {}),
-					ParseBttvEmotes: LookupCurrentValue("ParseBttvEmotes"),
-					ParseFfzEmotes: LookupCurrentValue("ParseFfzEmotes"),
-					ParseTwitchEmotes: LookupCurrentValue("ParseTwitchEmotes"),
-					ParseCheermotes: LookupCurrentValue("ParseCheermotes"),
-				})
-			})
+	setInterval(RefreshBilibiliStatus, 5000);
+}
 
-			M.toast({html: "Twitch settings have been saved successfully."})
-		} catch (ex) {
-			M.toast({html: "Something went wrong while trying to save the Twitch settings. Make sure Beat Saber is still running."});
-			console.error(ex);
-		}
-	}
-
-	async function SaveGlobalState() {
-		try {
-			await fetch('/api/global/state', {
-				method: 'POST',
-				body: JSON.stringify({
-					LaunchInternalApiOnStartup: LookupCurrentValue("LaunchInternalApiOnStartup"),
-					LaunchWebPortalOnStartup: LookupCurrentValue("LaunchWebPortalOnStartup"),
-					ParseEmojis: LookupCurrentValue("ParseEmojis")
-				})
-			})
-
-			M.toast({html: "Global settings have been saved successfully."})
-		} catch (ex) {
-			M.toast({html: "Something went wrong while trying to save the global settings. Make sure Beat Saber is still running."});
-			console.error(ex);
-		}
-	}
-
-	function LookupCurrentValue(id) {
-		let element = document.getElementById(id);
-
-		if (element === null) {
-			return;
-		}
-
-		if (element.tagName.toLowerCase() === "input") {
-			switch (element.type) {
-				case "checkbox":
-					return element.checked;
-				case "text":
-					return element.value;
-			}
-		}
-	}
-
-	OnLoad();
+OnLoad();
 </script>
 </body>
 </html>
