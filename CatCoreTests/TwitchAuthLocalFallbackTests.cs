@@ -48,7 +48,6 @@ namespace CatCoreTests
 			"channel:manage:redemptions",
 			"channel:moderate",
 			"channel:read:ads",
-			"channel:read:chat_settings",
 			"channel:read:subscriptions",
 			"moderator:manage:announcements",
 			"moderator:manage:banned_users",
