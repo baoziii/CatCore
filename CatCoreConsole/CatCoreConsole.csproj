@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net472</TargetFramework>
+		<LangVersion>9</LangVersion>
+		<Nullable>enable</Nullable>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<Configurations>Debug;Release;Develop</Configurations>
+		<Platforms>AnyCPU</Platforms>
+		<AssemblyTitle>CatCore 弹幕控制台</AssemblyTitle>
+		<Description>Shows what CatCore receives from Bilibili live (open platform) and any errors.</Description>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\CatCore\CatCore.csproj" />
+	</ItemGroup>
+
+</Project>

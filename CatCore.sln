@@ -19,6 +19,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CatCoreTesterMod", "CatCore
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CatCoreTests", "CatCoreTests\CatCoreTests.csproj", "{BD1FFE15-543C-42E5-9C64-16BD4D48F26F}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CatCoreConsole", "CatCoreConsole\CatCoreConsole.csproj", "{BD1ED7AD-30DE-47B1-9A9E-8ED84A10455F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -73,6 +75,12 @@ Global
 		{BD1FFE15-543C-42E5-9C64-16BD4D48F26F}.Develop|Any CPU.Build.0 = Debug|Any CPU
 		{BD1FFE15-543C-42E5-9C64-16BD4D48F26F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BD1FFE15-543C-42E5-9C64-16BD4D48F26F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BD1ED7AD-30DE-47B1-9A9E-8ED84A10455F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BD1ED7AD-30DE-47B1-9A9E-8ED84A10455F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BD1ED7AD-30DE-47B1-9A9E-8ED84A10455F}.Develop|Any CPU.ActiveCfg = Develop|Any CPU
+		{BD1ED7AD-30DE-47B1-9A9E-8ED84A10455F}.Develop|Any CPU.Build.0 = Develop|Any CPU
+		{BD1ED7AD-30DE-47B1-9A9E-8ED84A10455F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BD1ED7AD-30DE-47B1-9A9E-8ED84A10455F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
