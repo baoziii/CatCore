@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using CatCore;
 using CatCore.Logging;
 using CatCore.Models.Bilibili;
+using CatCore.Services;
 using CatCore.Services.Bilibili.Interfaces;
 
 namespace CatCoreConsole
@@ -49,6 +50,8 @@ namespace CatCoreConsole
 			Write(ConsoleColor.Gray, "按 P 打开设置页，按 Q 或 Ctrl+C 退出。");
 			Console.WriteLine();
 
+			// This build only covers Bilibili, so the portal leaves out the Twitch section
+			KittenApiService.HideTwitchInPortal = true;
 			var instance = CatCoreInstance.Create(OnLog);
 			var service = instance.RunBilibiliServices();
 			var chat = service.GetChatService();

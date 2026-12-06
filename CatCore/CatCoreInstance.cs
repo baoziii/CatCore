@@ -24,6 +24,7 @@ using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Display;
 
+[assembly: InternalsVisibleTo("CatCoreConsole")]
 [assembly: InternalsVisibleTo("CatCoreTester")]
 [assembly: InternalsVisibleTo("CatCoreTests")]
 namespace CatCore

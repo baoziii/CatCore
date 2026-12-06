@@ -436,6 +436,8 @@ a { color: var(--accent-ink); text-underline-offset: 3px; text-decoration-thickn
 }
 
 .sheet[data-platform="twitch"] { --accent: var(--tw); --accent-ink: var(--tw-ink); --accent-tint: var(--tw-tint); }
+/* Builds without Twitch (the standalone Bilibili console) */
+.no-twitch [data-platform="twitch"] { display: none !important; }
 .sheet[data-platform="global"] { --accent: var(--gl); --accent-ink: var(--gl-ink); --accent-tint: var(--gl-tint); }
 
 .sheet.unfold { animation: unfold .55s var(--ease-out); }
@@ -1221,6 +1223,12 @@ footer {
 <script>
 "use strict";
 
+// The host replaces the placeholder with true when this build has no Twitch section
+const HIDE_TWITCH = "{hideTwitch}" === "true";
+if (HIDE_TWITCH) {
+	document.documentElement.classList.add("no-twitch");
+}
+
 // ---------- Text ----------
 const TEXT = {
 	language: ["语言", "Language", "言語"],
@@ -1356,6 +1364,9 @@ const TEXT = {
 // They register objects with optional text, toggles and hook functions in window.CatCoreBilibiliExtensions.
 const BILIBILI_EXTENSIONS = window.CatCoreBilibiliExtensions || [];
 BILIBILI_EXTENSIONS.forEach(extension => Object.assign(TEXT, extension.text || {}));
+if (HIDE_TWITCH) {
+	TEXT.erisNote[1] = "CatCore is a library which provides a shared connection to live streaming platforms for mods and other applications. However, it has a cost to keep the authentication service up-and-running. If you like what I'm doing, please consider supporting this project using my Patreon link ^^";
+}
 
 function BilibiliHook(name, ...args) {
 	let result;
@@ -1465,7 +1476,7 @@ function SetOnline(online) {
 }
 
 // ---------- Tags ----------
-const PLATFORMS = ["twitch", "bilibili", "global"];
+const PLATFORMS = HIDE_TWITCH ? ["bilibili", "global"] : ["twitch", "bilibili", "global"];
 let selected = null;
 let gameOnline = true;
 const dirtyPlatforms = new Set();
@@ -2034,7 +2045,11 @@ async function SaveSettings() {
 	button.disabled = true;
 	button.querySelector("span").textContent = T("saving");
 
-	const jobs = [["Twitch", SaveTwitchState], [T("global"), SaveGlobalState], [T("bilibili"), SaveBilibiliState]];
+	const jobs = [[T("global"), SaveGlobalState], [T("bilibili"), SaveBilibiliState]];
+	if (!HIDE_TWITCH) {
+		jobs.unshift(["Twitch", SaveTwitchState]);
+	}
+
 	const results = await Promise.allSettled(jobs.map(([, job]) => job()));
 	const failed = jobs.filter((_, i) => results[i].status === "rejected").map(([name]) => name);
 	results.filter(r => r.status === "rejected").forEach(r => console.error(r.reason));
@@ -2148,7 +2163,12 @@ async function OnLoad() {
 	const remembered = localStorage.getItem("catcore.tab");
 	Select(PLATFORMS.includes(fromHash) ? fromHash : PLATFORMS.includes(remembered) ? remembered : "bilibili", false);
 
-	const results = await Promise.allSettled([LoadTwitchState(), LoadGlobalState(), LoadBilibiliState()]);
+	const loads = [LoadGlobalState(), LoadBilibiliState()];
+	if (!HIDE_TWITCH) {
+		loads.push(LoadTwitchState());
+	}
+
+	const results = await Promise.allSettled(loads);
 	const failed = results.filter(r => r.status === "rejected");
 	if (failed.length === results.length) {
 		SetOnline(false);

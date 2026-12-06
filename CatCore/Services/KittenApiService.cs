@@ -32,6 +32,11 @@ namespace CatCore.Services
 
 		private static readonly JsonSerializerOptions BilibiliJsonOptions = new() { PropertyNameCaseInsensitive = true };
 
+		/// <summary>
+		/// Hides the Twitch section of the web portal. Set by the standalone Bilibili console before the portal starts.
+		/// </summary>
+		internal static bool HideTwitchInPortal { get; set; }
+
 		private HttpListener? _listener;
 		private string? _webSitePage;
 
@@ -56,6 +61,7 @@ namespace CatCore.Services
 				using var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream($"{nameof(CatCore)}.Resources.index.html")!);
 				var pageBuilder = new StringBuilder(await reader.ReadToEndAsync().ConfigureAwait(false));
 				pageBuilder.Replace("{libVersion}", _libraryVersion.ToString(3));
+				pageBuilder.Replace("{hideTwitch}", HideTwitchInPortal ? "true" : "false");
 				ExtendPortalPage(pageBuilder);
 				_webSitePage = pageBuilder.ToString();
 			}
