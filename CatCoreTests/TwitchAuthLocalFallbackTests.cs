@@ -10,6 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using CatCore;
+using CatCore.Helpers;
 using CatCore.Models.Api.Responses;
 using CatCore.Models.Config;
 using CatCore.Models.Credentials;
@@ -793,8 +794,9 @@ namespace CatCoreTests
 
 		private TwitchCredentials LoadStoredCredentials()
 		{
-			var json = File.ReadAllText(GetCredentialsFilePath());
-			return JsonSerializer.Deserialize<TwitchCredentials>(json)!;
+			// The file is encrypted once CatCore has written it; seeded plain files are read as they are
+			var content = File.ReadAllBytes(GetCredentialsFilePath());
+			return JsonSerializer.Deserialize<TwitchCredentials>(CredentialProtection.IsProtected(content) ? CredentialProtection.Unprotect(content) : content)!;
 		}
 
 		private string GetCredentialsFilePath() => Path.Combine(_dataPath, "CatCoreCredentials - Twitch.json");

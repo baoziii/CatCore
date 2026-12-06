@@ -25,6 +25,9 @@ namespace CatCore.Services.Twitch
 {
 	internal sealed class TwitchAuthService : KittenCredentialsProvider<TwitchCredentials>, ITwitchAuthService
 	{
+		// Encrypted for the current Windows user, like the Bilibili credentials; plain files are converted on load
+		protected override bool ProtectOnDisk => true;
+
 		private const string SERVICE_TYPE = nameof(Twitch);
 		private const string TWITCH_AUTH_BASEURL = "https://id.twitch.tv/oauth2/";
 		private const string DEVICE_CODE_GRANT_TYPE = "urn:ietf:params:oauth:grant-type:device_code";
@@ -80,29 +83,11 @@ namespace CatCore.Services.Twitch
 		};
 
 		/// <summary>
-		/// Scopes that unlock the optional EventSub subscription types (hype train, goals, charity,
-		/// moderation tooling, ...). They are requested during authorization, but a token that is
-		/// missing one of them is still valid: the matching subscriptions are simply not created.
+		/// Scopes for optional EventSub subscription types. A token that is missing one of them is still valid: the matching
+		/// subscriptions are simply not created. CatCore-CN asks for none of them (hype train, goals, charity, whispers, AutoMod,
+		/// shield mode, suspicious users, ...), which keeps the authorization prompt to what chat and the Helix API of CatCore need.
 		/// </summary>
-		private readonly string[] _twitchOptionalAuthorizationScope =
-		{
-			"channel:read:charity",
-			"channel:read:goals",
-			"channel:read:hype_train",
-			"channel:read:vips",
-			"moderation:read",
-			"moderator:manage:automod",
-			"moderator:manage:automod_settings",
-			"moderator:read:blocked_terms",
-			"moderator:read:moderators",
-			"moderator:read:shield_mode",
-			"moderator:read:shoutouts",
-			"moderator:read:suspicious_users",
-			"moderator:read:unban_requests",
-			"moderator:read:vips",
-			"moderator:read:warnings",
-			"user:read:whispers"
-		};
+		private readonly string[] _twitchOptionalAuthorizationScope = Array.Empty<string>();
 
 		private readonly ILogger _logger;
 		private readonly ConstantsBase _constants;

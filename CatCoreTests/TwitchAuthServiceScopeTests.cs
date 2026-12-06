@@ -20,29 +20,22 @@ namespace CatCoreTests
 		}
 
 		[Fact]
-		public void AuthorizationUrlRequestsTheScopesOfTheOptionalEventSubTypes()
+		public void AuthorizationUrlLeavesOutTheOptionalEventSubScopes()
 		{
 			var authService = CreateAuthService();
 
 			var url = authService.AuthorizationUrl("https://localhost/callback");
 
 			url.Should().Contain("scope=");
-			url.Should().Contain("channel:read:hype_train");
-			url.Should().Contain("channel:read:goals");
-			url.Should().Contain("channel:read:charity");
-			url.Should().Contain("channel:read:vips");
-			url.Should().Contain("moderation:read");
-			url.Should().Contain("moderator:manage:automod");
-			url.Should().Contain("moderator:manage:automod_settings");
-			url.Should().Contain("moderator:read:blocked_terms");
-			url.Should().Contain("moderator:read:moderators");
-			url.Should().Contain("moderator:read:shield_mode");
-			url.Should().Contain("moderator:read:shoutouts");
-			url.Should().Contain("moderator:read:suspicious_users");
-			url.Should().Contain("moderator:read:unban_requests");
-			url.Should().Contain("moderator:read:vips");
-			url.Should().Contain("moderator:read:warnings");
-			url.Should().Contain("user:read:whispers");
+			foreach (var scope in new[]
+			         {
+				         "channel:read:hype_train", "channel:read:goals", "channel:read:charity", "channel:read:vips", "moderation:read", "moderator:manage:automod",
+				         "moderator:read:blocked_terms", "moderator:read:moderators", "moderator:read:shield_mode", "moderator:read:shoutouts",
+				         "moderator:read:suspicious_users", "moderator:read:unban_requests", "moderator:read:vips", "moderator:read:warnings", "user:read:whispers"
+			         })
+			{
+				url.Should().NotContain(scope);
+			}
 		}
 
 		[Fact]
