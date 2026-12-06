@@ -1,0 +1,97 @@
+name: Release
+
+# Pushing a version tag (e.g. 2.0.0-alpha3) builds, tests and publishes a GitHub release in the upstream format:
+# title = tag, generated notes, pre-release when the version has a suffix, asset <repository>-<version>-<sha>.zip (Libs/ + Plugins/).
+# The tag has to match <Version> in CatCore/CatCore.csproj. Run it manually for a dry run (artifacts only, no release).
+on:
+    push:
+        tags: [ '*.*.*' ]
+    workflow_dispatch:
+
+permissions:
+    contents: write
+    packages: read
+
+jobs:
+    release:
+        name: Build and release
+        runs-on: windows-latest
+        steps:
+            -   uses: actions/checkout@v4
+                with:
+                    fetch-depth: 0
+            -   name: Setup dotnet
+                uses: actions/setup-dotnet@v4
+                with:
+                    dotnet-version: |
+                        6.0.x
+                        7.0.x
+            -   name: Read version
+                id: Version
+                shell: pwsh
+                run: |
+                    $version = @(([xml](Get-Content CatCore/CatCore.csproj)).Project.PropertyGroup.Version | Where-Object { $_ })[0]
+                    if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $version) {
+                        Write-Error "Tag $env:GITHUB_REF_NAME doesn't match <Version>$version</Version> in CatCore/CatCore.csproj"
+                        exit 1
+                    }
+                    "version=$version" >> $env:GITHUB_OUTPUT
+                    "sha=$(git rev-parse --short=7 HEAD)" >> $env:GITHUB_OUTPUT
+            -   name: Authenticate with GitHub Package Registry
+                run: dotnet nuget update source "ErisApps GH Packages" --username ${{ github.repository_owner }} --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text
+            -   name: Fill in Constants
+                shell: pwsh
+                env:
+                    AUTH_SERVER_URI: ${{ secrets.CATCORE_AUTH_SERVER_URI }}
+                    TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+                run: |
+                    $authServer = $env:AUTH_SERVER_URI
+                    $clientId = $env:TWITCH_CLIENT_ID
+                    if (-not $authServer -or -not $clientId) {
+                        # A placeholder keeps the rest of CatCore working, only Twitch login fails
+                        Write-Host "::warning::CATCORE_AUTH_SERVER_URI / TWITCH_CLIENT_ID secrets are not set, Twitch login won't work in this build"
+                        if (-not $authServer) { $authServer = 'https://catcore-auth.invalid/' }
+                        if (-not $clientId) { $clientId = 'invalid' }
+                    }
+                    $file = 'CatCore/Constants.user.cs'
+                    (Get-Content "$file.example") -replace ' \{\{ CATCORE_AUTH_SERVER_URI \}\} ', $authServer -replace ' \{\{ TWITCH_CLIENT_ID \}\} ', $clientId | Set-Content $file
+            -   name: Build
+                id: Build
+                run: dotnet build CatCore --configuration Release
+            -   name: Test
+                run: dotnet test CatCoreTests --configuration Debug
+            -   name: Build CatCoreConsole
+                run: dotnet build CatCoreConsole --configuration Release
+            -   name: Package
+                id: Package
+                shell: pwsh
+                env:
+                    ARTIFACT_PATH: ${{ steps.Build.outputs.artifactpath }}
+                    VERSION: ${{ steps.Version.outputs.version }}
+                    SHA: ${{ steps.Version.outputs.sha }}
+                    REPOSITORY: ${{ github.event.repository.name }}
+                run: |
+                    New-Item -ItemType Directory dist | Out-Null
+                    Compress-Archive -Path "$env:ARTIFACT_PATH\*" -DestinationPath "dist/$env:REPOSITORY-$env:VERSION-$env:SHA.zip"
+
+                    # Standalone console (exe + dependencies), extracts into its own folder
+                    $console = "CatCoreConsole-$env:VERSION"
+                    New-Item -ItemType Directory "staging/$console" -Force | Out-Null
+                    Copy-Item CatCoreConsole/bin/Release/net472/*.dll, CatCoreConsole/bin/Release/net472/CatCoreConsole.exe, CatCoreConsole/bin/Release/net472/CatCoreConsole.exe.config "staging/$console"
+                    Compress-Archive -Path "staging/$console" -DestinationPath "dist/$console-$env:SHA.zip"
+                    Get-ChildItem dist
+            -   name: Upload artifacts
+                uses: actions/upload-artifact@v4
+                with:
+                    name: release-${{ steps.Version.outputs.version }}-${{ steps.Version.outputs.sha }}
+                    path: dist/*.zip
+            -   name: Publish release
+                if: github.ref_type == 'tag'
+                shell: pwsh
+                env:
+                    GH_TOKEN: ${{ github.token }}
+                run: |
+                    $arguments = @('release', 'create', $env:GITHUB_REF_NAME, '--verify-tag', '--title', $env:GITHUB_REF_NAME, '--generate-notes')
+                    if ($env:GITHUB_REF_NAME.Contains('-')) { $arguments += '--prerelease' }
+                    $arguments += (Get-ChildItem dist/*.zip).FullName
+                    gh @arguments
